@@ -24,7 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -374,7 +374,7 @@ private fun ModrinthResultCard(
                 }
                 IconButton(onClick = onOpenPage) {
                     Icon(
-                        Icons.Rounded.OpenInNew,
+                        Icons.AutoMirrored.Rounded.OpenInNew,
                         contentDescription = "فتح صفحة Modrinth",
                         tint = RmaNeonPurple,
                         modifier = Modifier.size(18.dp)

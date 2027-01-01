@@ -22,7 +22,7 @@ import kotlinx.coroutines.tasks.await
 class RmaRepository(
     private val db: FirebaseFirestore,
     private val auth: FirebaseAuth = Firebase.auth
-) {
+) : RmaDataGateway {
     constructor(context: Context) : this(
         FirebaseFirestore.getInstance(
             context.applicationContext.getString(R.string.firestore_database_id)
@@ -34,7 +34,7 @@ class RmaRepository(
             ?: throw IllegalStateException("يجب تسجيل الدخول بحساب Google أولاً.")
     }
 
-    fun isCurrentUserSuperOwner(): Boolean {
+    override fun isCurrentUserSuperOwner(): Boolean {
         val user = auth.currentUser ?: return false
         return user.isEmailVerified && user.email?.lowercase() == RMA_OWNER_EMAIL.lowercase()
     }
@@ -49,7 +49,7 @@ class RmaRepository(
     private fun serverPropsCol() = db.collection("rmaServerProps")
     private fun playersCol() = db.collection("rmaPlayers")
 
-    fun observeProfile(userId: String): Flow<UserProfile?> = flow {
+    override fun observeProfile(userId: String): Flow<UserProfile?> = flow {
         val path = "users/$userId"
         emitAll(
             userDoc(userId).snapshots()
@@ -61,7 +61,7 @@ class RmaRepository(
         )
     }
 
-    fun observeMyMember(userId: String): Flow<RmaMember?> = flow {
+    override fun observeMyMember(userId: String): Flow<RmaMember?> = flow {
         val path = "rmaMembers/$userId"
         emitAll(
             membersCol().document(userId).snapshots()
@@ -73,7 +73,7 @@ class RmaRepository(
         )
     }
 
-    fun observeAllMembers(expectedUid: String): Flow<List<RmaMember>> = flow {
+    override fun observeAllMembers(expectedUid: String): Flow<List<RmaMember>> = flow {
         val path = "rmaMembers"
         emitAll(
             membersCol()
@@ -87,7 +87,7 @@ class RmaRepository(
         )
     }
 
-    fun observeServers(expectedUid: String): Flow<List<HostingServer>> = flow {
+    override fun observeServers(expectedUid: String): Flow<List<HostingServer>> = flow {
         val path = "rmaServers"
         emitAll(
             serversCol()
@@ -101,7 +101,7 @@ class RmaRepository(
         )
     }
 
-    fun observeNodes(expectedUid: String): Flow<List<HostingNode>> = flow {
+    override fun observeNodes(expectedUid: String): Flow<List<HostingNode>> = flow {
         val path = "rmaNodes"
         emitAll(
             nodesCol()
@@ -115,7 +115,7 @@ class RmaRepository(
         )
     }
 
-    fun observeRanks(expectedUid: String): Flow<List<RankConfig>> = flow {
+    override fun observeRanks(expectedUid: String): Flow<List<RankConfig>> = flow {
         val path = "rmaRanks"
         emitAll(
             ranksCol()
@@ -129,7 +129,7 @@ class RmaRepository(
         )
     }
 
-    fun observeAuditLogs(expectedUid: String): Flow<List<AuditLogEntry>> = flow {
+    override fun observeAuditLogs(expectedUid: String): Flow<List<AuditLogEntry>> = flow {
         val path = "rmaAuditLogs"
         emitAll(
             auditCol()
@@ -144,7 +144,7 @@ class RmaRepository(
         )
     }
 
-    fun observeAiMessages(userId: String): Flow<List<AiMessage>> = flow {
+    override fun observeAiMessages(userId: String): Flow<List<AiMessage>> = flow {
         val path = "users/$userId/aiHistory"
         emitAll(
             userDoc(userId).collection("aiHistory")
@@ -159,7 +159,7 @@ class RmaRepository(
         )
     }
 
-    fun observeBots(expectedUid: String): Flow<List<BotConfig>> = flow {
+    override fun observeBots(expectedUid: String): Flow<List<BotConfig>> = flow {
         val path = "rmaBots"
         emitAll(
             botsCol()
@@ -186,7 +186,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun ensureUserAndMember(displayName: String): Result<Unit> {
+    override suspend fun ensureUserAndMember(displayName: String): Result<Unit> {
         var path = "users/unknown"
         return try {
             val uid = requireUserId()
@@ -242,7 +242,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun updateMyUsername(newUsername: String): Result<String> {
+    override suspend fun updateMyUsername(newUsername: String): Result<String> {
         var path = "rmaMembers/unknown"
         return try {
             val uid = requireUserId()
@@ -276,7 +276,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun updateMemberPermissions(
+    override suspend fun updateMemberPermissions(
         targetMember: RmaMember,
         extraPermissions: Set<String>,
         actorName: String
@@ -323,7 +323,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun updateEngineEndpoint(endpoint: String, actorName: String): Result<Unit> {
+    override suspend fun updateEngineEndpoint(endpoint: String, actorName: String): Result<Unit> {
         var path = "users/unknown"
         return try {
             val uid = requireUserId()
@@ -357,7 +357,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun addServer(server: HostingServer, actorName: String): Result<Unit> {
+    override suspend fun addServer(server: HostingServer, actorName: String): Result<Unit> {
         var path = "rmaServers"
         return try {
             val uid = requireUserId()
@@ -408,11 +408,11 @@ class RmaRepository(
         }
     }
 
-    suspend fun updateServerStatusAndConsole(
+    override suspend fun updateServerStatusAndConsole(
         serverId: String,
         newStatus: String,
         consoleLine: String,
-        incrementBackup: Boolean = false
+        incrementBackup: Boolean
     ): Result<Unit> {
         var path = "rmaServers/$serverId"
         return try {
@@ -442,7 +442,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun updateServerSchedule(
+    override suspend fun updateServerSchedule(
         serverId: String,
         autoStartEnabled: Boolean,
         autoStartTime: String,
@@ -482,7 +482,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun addPluginToServer(
+    override suspend fun addPluginToServer(
         serverId: String,
         existingPlugins: List<String>,
         pluginName: String,
@@ -513,7 +513,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun addPluginsToServer(
+    override suspend fun addPluginsToServer(
         serverId: String,
         existingPlugins: List<String>,
         pluginNames: List<String>,
@@ -563,7 +563,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun assignServerNode(serverId: String, nodeId: String, status: String, note: String): Result<Unit> {
+    override suspend fun assignServerNode(serverId: String, nodeId: String, status: String, note: String): Result<Unit> {
         var path = "rmaServers/$serverId"
         return try {
             requireUserId()
@@ -586,7 +586,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun deleteServer(serverId: String, serverName: String, actorName: String): Result<Unit> {
+    override suspend fun deleteServer(serverId: String, serverName: String, actorName: String): Result<Unit> {
         var path = "rmaServers/$serverId"
         return try {
             requireUserId()
@@ -603,7 +603,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun replaceServerBundle(
+    override suspend fun replaceServerBundle(
         serverId: String,
         oldName: String,
         bundle: HostingServer,
@@ -622,7 +622,7 @@ class RmaRepository(
                 "name" to safeName,
                 "gameMode" to bundle.gameMode,
                 "edition" to bundle.edition,
-                "mcVersion" to bundle.mcVersion.trim().take(20).ifBlank { "1.21.4" },
+                "mcVersion" to bundle.mcVersion.trim().take(20).ifBlank { "26.4.1" },
                 "software" to bundle.software,
                 "ramMb" to bundle.ramMb.coerceIn(512L, 65536L),
                 "cpuCores" to bundle.cpuCores.coerceIn(1L, 32L),
@@ -658,7 +658,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun addNode(node: HostingNode, ownerUsername: String): Result<Unit> {
+    override suspend fun addNode(node: HostingNode, ownerUsername: String): Result<Unit> {
         var path = "rmaNodes"
         return try {
             val uid = requireUserId()
@@ -701,14 +701,14 @@ class RmaRepository(
         }
     }
 
-    suspend fun updateNodeSharing(
+    override suspend fun updateNodeSharing(
         nodeId: String,
         nodeName: String,
         sharingEnabled: Boolean,
         consentAccepted: Boolean,
         healthStatus: String,
         actorName: String,
-        isFailoverAction: Boolean = false
+        isFailoverAction: Boolean
     ): Result<Unit> {
         var path = "rmaNodes/$nodeId"
         return try {
@@ -747,7 +747,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun deleteNode(nodeId: String, nodeName: String, actorName: String): Result<Unit> {
+    override suspend fun deleteNode(nodeId: String, nodeName: String, actorName: String): Result<Unit> {
         var path = "rmaNodes/$nodeId"
         return try {
             requireUserId()
@@ -764,7 +764,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun toggleRankDiscordSync(rankId: String, code: String, synced: Boolean, actorName: String): Result<Unit> {
+    override suspend fun toggleRankDiscordSync(rankId: String, code: String, synced: Boolean, actorName: String): Result<Unit> {
         var path = "rmaRanks/$rankId"
         return try {
             requireUserId()
@@ -786,7 +786,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun seedStarterRmaBlueprint(actorName: String): Result<Unit> {
+    override suspend fun seedStarterRmaBlueprint(actorName: String): Result<Unit> {
         var path = "rmaBlueprint"
         return try {
             val uid = requireUserId()
@@ -900,12 +900,12 @@ class RmaRepository(
         }
     }
 
-    suspend fun saveAiMessage(
+    override suspend fun saveAiMessage(
         sender: String,
         text: String,
-        actionType: String? = null,
-        planJson: String? = null,
-        approvalState: String = "NONE"
+        actionType: String?,
+        planJson: String?,
+        approvalState: String
     ): Result<String> {
         var path = "users/unknown/aiHistory"
         return try {
@@ -931,7 +931,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun updateAiApprovalState(msgId: String, state: String): Result<Unit> {
+    override suspend fun updateAiApprovalState(msgId: String, state: String): Result<Unit> {
         var path = "users/unknown/aiHistory/$msgId"
         return try {
             val uid = requireUserId()
@@ -947,7 +947,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun updateBotAuditSummary(botId: String, botName: String, summary: String, actorName: String): Result<Unit> {
+    override suspend fun updateBotAuditSummary(botId: String, botName: String, summary: String, actorName: String): Result<Unit> {
         var path = "rmaBots/$botId"
         return try {
             requireUserId()
@@ -969,7 +969,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun logAudit(actorName: String, category: String, title: String, detail: String, severity: String): Result<Unit> {
+    override suspend fun logAudit(actorName: String, category: String, title: String, detail: String, severity: String): Result<Unit> {
         var path = "rmaAuditLogs"
         return try {
             val uid = requireUserId()
@@ -995,7 +995,7 @@ class RmaRepository(
         }
     }
 
-    fun observeServerProps(expectedUid: String): Flow<Map<String, ServerWorldProps>> = flow {
+    override fun observeServerProps(expectedUid: String): Flow<Map<String, ServerWorldProps>> = flow {
         val path = "rmaServerProps"
         emitAll(
             serverPropsCol()
@@ -1011,7 +1011,7 @@ class RmaRepository(
         )
     }
 
-    suspend fun saveServerWorldProps(props: ServerWorldProps, actorName: String): Result<Unit> {
+    override suspend fun saveServerWorldProps(props: ServerWorldProps, actorName: String): Result<Unit> {
         var path = "rmaServerProps/${props.serverId}"
         return try {
             val uid = requireUserId()
@@ -1053,7 +1053,7 @@ class RmaRepository(
         }
     }
 
-    fun observePlayers(expectedUid: String): Flow<List<PlayerCardRecord>> = flow {
+    override fun observePlayers(expectedUid: String): Flow<List<PlayerCardRecord>> = flow {
         val path = "rmaPlayers"
         emitAll(
             playersCol()
@@ -1067,7 +1067,7 @@ class RmaRepository(
         )
     }
 
-    suspend fun savePlayerCard(record: PlayerCardRecord, actorName: String): Result<Unit> {
+    override suspend fun savePlayerCard(record: PlayerCardRecord, actorName: String): Result<Unit> {
         var path = "rmaPlayers"
         return try {
             val uid = requireUserId()
@@ -1103,7 +1103,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun deletePlayerCard(playerId: String, playerName: String, actorName: String): Result<Unit> {
+    override suspend fun deletePlayerCard(playerId: String, playerName: String, actorName: String): Result<Unit> {
         var path = "rmaPlayers/$playerId"
         return try {
             requireUserId()
@@ -1120,7 +1120,7 @@ class RmaRepository(
         }
     }
 
-    suspend fun restoreServersFromBackup(servers: List<HostingServer>, actorName: String): Result<Int> {
+    override suspend fun restoreServersFromBackup(servers: List<HostingServer>, actorName: String): Result<Int> {
         var path = "rmaServers"
         return try {
             val uid = requireUserId()

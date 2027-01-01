@@ -220,7 +220,7 @@ object SlimeportHelpers {
                         name = name,
                         gameMode = obj.optString("gameMode", "SURVIVAL").takeIf { it in allowedModes } ?: "SURVIVAL",
                         edition = obj.optString("edition", "CROSSPLAY").takeIf { it in allowedEditions } ?: "CROSSPLAY",
-                        mcVersion = obj.optString("mcVersion", "1.21.4").trim().take(20).ifEmpty { "1.21.4" },
+                        mcVersion = obj.optString("mcVersion", "26.4.1").trim().take(20).ifEmpty { "26.4.1" },
                         software = obj.optString("software", "PURPUR").takeIf { it in allowedSoftware } ?: "PURPUR",
                         ramMb = obj.optLong("ramMb", 4096L).coerceIn(512L, 65536L),
                         cpuCores = obj.optLong("cpuCores", 2L).coerceIn(1L, 32L),

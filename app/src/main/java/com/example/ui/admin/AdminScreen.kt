@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.FactCheck
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.InstallMobile
@@ -79,6 +79,7 @@ import com.example.ui.theme.RmaWarningContainer
 @Composable
 fun AdminScreen(
     isSuperOwner: Boolean,
+    isLocalMode: Boolean = true,
     canManageRanks: Boolean,
     canManageBots: Boolean,
     canViewAudit: Boolean,
@@ -101,6 +102,7 @@ fun AdminScreen(
     onTestDiscordAnnouncement: (String) -> Unit,
     onRunManagerAudit: () -> Unit,
     onShortcutPinned: () -> Unit,
+    onOptionalCloudSignIn: () -> Unit = {},
     onSignOut: () -> Unit
 ) {
     val context = LocalContext.current
@@ -383,7 +385,7 @@ fun AdminScreen(
                             .height(48.dp)
                             .testTag("run_manager_audit_button")
                     ) {
-                        Icon(Icons.Rounded.FactCheck, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Rounded.FactCheck, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("توليد تقرير فحص RMA Manager Bot")
                     }
@@ -453,20 +455,49 @@ fun AdminScreen(
             }
         }
 
-        // Sign Out
+        // Mode & Optional Cloud Sync
         item {
-            OutlinedButton(
-                onClick = onSignOut,
-                border = BorderStroke(1.dp, RmaAlertRed),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .testTag("sign_out_button")
-            ) {
-                Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, tint = RmaAlertRed)
-                Spacer(Modifier.width(8.dp))
-                Text("تسجيل الخروج", color = RmaAlertRed, fontWeight = FontWeight.Bold)
+            if (isLocalMode) {
+                RmaNeonCard(accentBorder = RmaOnlineGreen.copy(alpha = 0.55f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.AdminPanelSettings, contentDescription = null, tint = RmaOnlineGreen)
+                        Text("الوضع المباشر (بدون تسجيل دخول / بدون مفتاح)", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "التطبيق يعمل الآن بالكامل بدون تسجيل دخول وبدون أي مفتاح API. بيانات السيرفرات والرتب والإعدادات تُحفظ محلياً على جهازك، والذكاء الاصطناعي وModrinth وDiscord متاحون مباشرة.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = onOptionalCloudSignIn,
+                        border = BorderStroke(1.dp, RmaCyberBlue),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("optional_cloud_signin_button")
+                    ) {
+                        Icon(Icons.Rounded.Link, contentDescription = null, tint = RmaCyberBlue)
+                        Spacer(Modifier.width(8.dp))
+                        Text("مزامنة سحابية اختيارية عبر Google", color = RmaCyberBlue, fontWeight = FontWeight.Bold)
+                    }
+                }
+            } else {
+                OutlinedButton(
+                    onClick = onSignOut,
+                    border = BorderStroke(1.dp, RmaAlertRed),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .testTag("sign_out_button")
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, tint = RmaAlertRed)
+                    Spacer(Modifier.width(8.dp))
+                    Text("العودة للوضع المحلي (تسجيل الخروج)", color = RmaAlertRed, fontWeight = FontWeight.Bold)
+                }
             }
             Spacer(Modifier.height(24.dp))
         }

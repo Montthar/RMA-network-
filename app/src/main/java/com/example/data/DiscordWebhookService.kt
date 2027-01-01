@@ -118,7 +118,7 @@ class DiscordWebhookService {
             add("Java IP" to "$javaIp:$javaPort")
             add("Bedrock IP" to bedrockIp)
             add("Bedrock Port" to bedrockPort.toString())
-            add("التحديثات المدعومة" to if (allVersions) "كل التحديثات (1.8–1.21.x + Bedrock)" else "الإصدار الرسمي الحالي")
+            add("التحديثات المدعومة" to if (allVersions) "كل التحديثات (1.8–26.4.1 + Bedrock)" else "الإصدار الرسمي الحالي")
             add("بواسطة" to actorName.ifBlank { "إدارة RMA" })
         }
         return sendEmbed(

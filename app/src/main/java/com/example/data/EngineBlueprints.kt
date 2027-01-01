@@ -35,7 +35,7 @@ object EngineBlueprints {
         sb.appendLine("      ENABLE_FLOODGATE: \"true\"")
         sb.appendLine("      MEMORY: \"4G\"")
         sb.appendLine("      # 1,000-Player Cluster Entrypoint (Requires dedicated multi-core VPS/node pool, not phone hardware alone)")
-        sb.appendLine("      # All-Versions Support: ViaVersion + ViaBackwards + ViaRewind (Java 1.8 - 1.21.x + Bedrock Latest)")
+        sb.appendLine("      # All-Versions Support: ViaVersion + ViaBackwards + ViaRewind (Java 1.8 - 26.4.1 + Bedrock Latest)")
         sb.appendLine("    ports:")
         sb.appendLine("      - \"25565:25565\"")
         sb.appendLine("      - \"19132:19132/udp\"")
@@ -69,7 +69,7 @@ object EngineBlueprints {
             sb.appendLine("      NETWORK_COMPRESSION_THRESHOLD: \"256\"")
             sb.appendLine("      # Java IP: ${srv.hostAddress}:${srv.port} | Bedrock IP: ${srv.bedrockAddress}:${srv.bedrockPort}")
             if (srv.supportAllVersions) {
-                sb.appendLine("      # All-Versions Enabled: Java 1.8-1.21.x + Bedrock Latest (ViaVersion/Backwards/Rewind + Geyser/Floodgate)")
+                sb.appendLine("      # All-Versions Enabled: Java 1.8-26.4.1 + Bedrock Latest (ViaVersion/Backwards/Rewind + Geyser/Floodgate)")
             }
             if (effectivePlugins.isNotEmpty()) {
                 sb.appendLine("      # Recommended plugins: ${effectivePlugins.joinToString(", ")}")

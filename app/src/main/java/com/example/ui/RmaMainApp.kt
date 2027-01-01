@@ -61,12 +61,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
+import com.example.data.LocalRmaRepository
 import com.example.data.NetworkMonitor
 import com.example.data.OfflineCacheStore
 import com.example.data.RmaAiRepository
 import com.example.data.RmaRepository
 import com.example.ui.admin.AdminScreen
 import com.example.ui.ai.RmaAiScreen
+import com.example.ui.auth.onGoogleSignInClicked
 import com.example.ui.auth.signOutRma
 import com.example.ui.components.RmaGradientHeader
 import com.example.ui.hosting.HostingScreen
@@ -99,6 +101,7 @@ enum class RmaTab(
 fun RmaMainApp(
     currentUserId: String,
     displayName: String,
+    isLocalMode: Boolean = true,
     startTabKey: String? = null
 ) {
     val context = LocalContext.current
@@ -106,19 +109,24 @@ fun RmaMainApp(
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
     val vm: RmaViewModel = viewModel(
-        key = currentUserId,
+        key = "$currentUserId-$isLocalMode",
         factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY])
-                val dbId = app.getString(R.string.firestore_database_id)
-                val db = FirebaseFirestore.getInstance(dbId)
+                val gateway = if (isLocalMode) {
+                    LocalRmaRepository(app)
+                } else {
+                    val dbId = app.getString(R.string.firestore_database_id)
+                    RmaRepository(FirebaseFirestore.getInstance(dbId))
+                }
                 RmaViewModel(
-                    repository = RmaRepository(db),
+                    repository = gateway,
                     aiRepository = RmaAiRepository(),
                     networkMonitor = NetworkMonitor(app),
                     cacheStore = OfflineCacheStore(app),
                     currentUserId = currentUserId,
-                    initialDisplayName = displayName
+                    initialDisplayName = displayName,
+                    isLocalMode = isLocalMode
                 )
             }
         }
@@ -271,7 +279,11 @@ fun RmaMainApp(
                 ) {
                     RmaGradientHeader(
                         title = activeTab.label,
-                        subtitle = if (isSuperOwner) "${activeTab.subtitle} • OWNER" else activeTab.subtitle,
+                        subtitle = when {
+                            isLocalMode -> "${activeTab.subtitle} • مباشر بدون دخول"
+                            isSuperOwner -> "${activeTab.subtitle} • OWNER"
+                            else -> activeTab.subtitle
+                        },
                         trailing = if (isBusy) {
                             { CircularProgressIndicator(color = RmaNeonPurple, strokeWidth = 2.dp) }
                         } else null
@@ -367,6 +379,7 @@ fun RmaMainApp(
                             )
                             RmaTab.ADMIN -> AdminScreen(
                                 isSuperOwner = isSuperOwner,
+                                isLocalMode = isLocalMode,
                                 canManageRanks = can(com.example.data.RmaPermissions.MANAGE_RANKS),
                                 canManageBots = can(com.example.data.RmaPermissions.MANAGE_BOTS),
                                 canViewAudit = can(com.example.data.RmaPermissions.VIEW_AUDIT),
@@ -391,6 +404,16 @@ fun RmaMainApp(
                                 onTestDiscordAnnouncement = { vm.testDiscordOfficialAnnouncement(it) },
                                 onRunManagerAudit = { vm.runManagerBotAudit() },
                                 onShortcutPinned = { vm.markShortcutPinned() },
+                                onOptionalCloudSignIn = {
+                                    onGoogleSignInClicked(
+                                        context = context,
+                                        credentialManager = credentialManager,
+                                        scope = scope,
+                                        onAuthSuccess = { vm.showToast("تم تفعيل المزامنة السحابية بحساب Google بنجاح!") },
+                                        onAuthError = { msg -> vm.showToast(msg) },
+                                        onAuthCancelled = { /* Stay in local mode */ }
+                                    )
+                                },
                                 onSignOut = {
                                     signOutRma(credentialManager, scope)
                                 }

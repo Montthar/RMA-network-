@@ -18,9 +18,9 @@ import com.example.data.OfflineSnapshotPrefs
 import com.example.data.RankConfig
 import com.example.data.RmaAiPlan
 import com.example.data.RmaAiRepository
+import com.example.data.RmaDataGateway
 import com.example.data.RmaMember
 import com.example.data.RmaPermissions
-import com.example.data.RmaRepository
 import com.example.data.UserProfile
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
@@ -72,12 +72,13 @@ sealed interface DiagnosticsUiState {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RmaViewModel(
-    private val repository: RmaRepository,
+    private val repository: RmaDataGateway,
     private val aiRepository: RmaAiRepository,
     private val networkMonitor: NetworkMonitor,
     private val cacheStore: OfflineCacheStore,
     val currentUserId: String,
     private val initialDisplayName: String,
+    val isLocalMode: Boolean = false,
     private val discordWebhook: DiscordWebhookService = DiscordWebhookService(),
     private val modrinthService: ModrinthService = ModrinthService(),
     private val diagnosticsService: com.example.data.RmaDiagnosticsService = com.example.data.RmaDiagnosticsService(discordWebhook)
@@ -227,7 +228,7 @@ class RmaViewModel(
         viewModelScope.launch {
             while (true) {
                 delay(30_000L)
-                if (!offlinePrefs.value.autoScheduleEnabled || !isOnline.value) continue
+                if (!offlinePrefs.value.autoScheduleEnabled || (!isLocalMode && !isOnline.value)) continue
                 val servers = (serversState.value as? UiState.Success)?.data ?: continue
                 val nowHm = formatter.format(Date())
                 servers.forEach { srv ->
@@ -261,6 +262,10 @@ class RmaViewModel(
 
     fun clearToast() {
         _toastMessage.value = null
+    }
+
+    fun showToast(message: String) {
+        _toastMessage.value = message
     }
 
     fun markShortcutPinned() {
@@ -329,7 +334,7 @@ class RmaViewModel(
             _toastMessage.value = "تهيئة المخطط الرئيسي متاحة لرئيس السيرفر فقط."
             return
         }
-        if (!isOnline.value) {
+        if (!isLocalMode && !isOnline.value) {
             _toastMessage.value = "يرجى الاتصال بالإنترنت لتهيئة مخطط RMA في السحابة."
             return
         }
@@ -367,7 +372,7 @@ class RmaViewModel(
             _toastMessage.value = "رئيس السيرفر فقط يمكنه استبدال السيرفر بحزمة جديدة."
             return
         }
-        if (!isOnline.value) {
+        if (!isLocalMode && !isOnline.value) {
             _toastMessage.value = "استبدال الحزمة يتطلب اتصالاً بالإنترنت."
             return
         }
@@ -385,7 +390,7 @@ class RmaViewModel(
     }
 
     fun serverPowerAction(server: HostingServer, action: String) {
-        if (!isOnline.value) {
+        if (!isLocalMode && !isOnline.value) {
             _toastMessage.value = "لا يمكن تشغيل أو إيقاف السيرفر بدون إنترنت. الواجهة متاحة للتصفح والتعديل."
             return
         }
@@ -673,7 +678,7 @@ class RmaViewModel(
             _toastMessage.value = "تشغيل الانتقال التلقائي يحتاج صلاحية من رئيس السيرفر."
             return
         }
-        if (!isOnline.value) {
+        if (!isLocalMode && !isOnline.value) {
             _toastMessage.value = "فحص الانتقال التلقائي يتطلب اتصالاً بالإنترنت."
             return
         }
@@ -794,7 +799,7 @@ class RmaViewModel(
             }
         }
 
-        if (!isOnline.value) {
+        if (!isLocalMode && !isOnline.value) {
             _toastMessage.value = "لا يمكن تنفيذ خطة RMA AI بدون إنترنت."
             return
         }

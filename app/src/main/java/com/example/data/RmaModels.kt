@@ -14,7 +14,7 @@ const val RMA_DEFAULT_JAVA_IP = "play.rma-network.local"
 const val RMA_DEFAULT_JAVA_PORT = 25565L
 const val RMA_DEFAULT_BEDROCK_IP = "play.rma-network.local"
 const val RMA_DEFAULT_BEDROCK_PORT = 19132L
-const val RMA_ALL_VERSIONS_LABEL = "يدعم كل التحديثات: Java 1.8–1.21.x + Bedrock Latest"
+const val RMA_ALL_VERSIONS_LABEL = "يدعم كل التحديثات: Java 1.8–26.4.1 + Bedrock Latest"
 const val RMA_HIGH_CAPACITY_PLAYERS = 100_000L
 val RMA_ALL_VERSIONS_PLUGINS: List<String> = listOf(
     "ViaVersion", "ViaBackwards", "ViaRewind", "Geyser", "Floodgate"
@@ -153,7 +153,7 @@ data class HostingServer(
     val name: String = "",
     val gameMode: String = "SURVIVAL",
     val edition: String = "CROSSPLAY",
-    val mcVersion: String = "1.21.4",
+    val mcVersion: String = "26.4.1",
     val software: String = "PURPUR",
     val ramMb: Long = 4096L,
     val cpuCores: Long = 2L,
@@ -315,7 +315,7 @@ object RmaCatalog {
             id = "SURVIVAL",
             name = "RMA SURVIVAL",
             spawnTitle = "RMA SURVIVAL SPAWN",
-            software = "Purpur 1.21.4",
+            software = "Purpur 26.4.1",
             description = "عالم Survival مستقل مع اقتصاد متكامل، حماية أراضي، منازل وWarps، مهام يومية، وتطوير المعدات.",
             features = listOf("اقتصاد ومتجر", "حماية الأراضي", "منازل و Warps", "مهام يومية", "تطوير الأدوات", "أصدقاء وفعاليات"),
             spawnHighlights = listOf("جزيرة ليلية بجسور أوبسيديان", "أشجار كريستال بنفسجية", "منطقة السوق والبنك", "منصة المهام اليومية"),
@@ -326,7 +326,7 @@ object RmaCatalog {
             id = "SMP",
             name = "RMA SMP",
             spawnTitle = "RMA SMP SPAWN",
-            software = "Paper 1.21.4",
+            software = "Paper 26.4.1",
             description = "عالم SMP اجتماعي مستقل للبناء والتحالفات والتجارة بين اللاعبين والمهام الجماعية والمستويات.",
             features = listOf("نظام بناء ومنازل", "تحالفات", "تجارة بين اللاعبين", "حماية ممتلكات", "مهام جماعية", "مستويات وتقدم"),
             spawnHighlights = listOf("ساحة تحالفات مستقلة", "لوحة عقود التجارة", "مبنى المجلس المركزي", "بوابات العشائر"),
@@ -359,7 +359,7 @@ object RmaCatalog {
             id = "MINING",
             name = "RMA RESOURCE / MINING",
             spawnTitle = "RMA MINING SPAWN",
-            software = "Paper 1.21.4",
+            software = "Paper 26.4.1",
             description = "عالم موارد وتعدين مستقل بمناطق متعددة وتطوير أدوات ومستويات وقتال ومتجر بيع الموارد.",
             features = listOf("مناطق تعدين متنوعة", "تطوير أدوات التعدين", "مستويات ومهام", "نظام قتال", "متجر بيع موارد"),
             spawnHighlights = listOf("كهف ديـب سـليت مضاء", "عروق ألماس سماوية", "عناقيد أميثيست بنفسجية", "محطة البيع والتطوير"),
