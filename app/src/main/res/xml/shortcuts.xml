@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_hosting"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_hosting_short"
+        android:shortcutLongLabel="@string/shortcut_hosting_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.rmanetwork.vxkrqm"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="rma_start_tab" android:value="hosting" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_ai"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_ai_short"
+        android:shortcutLongLabel="@string/shortcut_ai_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.rmanetwork.vxkrqm"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="rma_start_tab" android:value="ai" />
+        </intent>
+    </shortcut>
+</shortcuts>

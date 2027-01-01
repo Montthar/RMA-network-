@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private RMA Network user profile and dashboard preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "User-chosen display name." },
+        "preferredEdition": { "type": "string", "enum": ["JAVA", "BEDROCK", "CROSSPLAY"] },
+        "engineEndpoint": { "type": "string", "description": "Optional remote RMA Engine HTTPS endpoint URL." },
+        "vpsConnected": { "type": "boolean", "description": "Whether a live remote RMA Engine endpoint is configured." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "preferredEdition", "vpsConnected", "createdAt", "updatedAt"]
+    },
+    "RmaMember": {
+      "title": "RmaMember",
+      "description": "Shared network member identity (username without exposing email) and RBAC permissions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string", "description": "Display username set by the user for permission lookup." },
+        "usernameLower": { "type": "string", "description": "Lowercase trimmed username for case-insensitive search." },
+        "role": { "type": "string", "enum": ["OWNER", "DELEGATED", "HOST_PLAYER"] },
+        "permissions": { "type": "array", "description": "Granted granular permission keys." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "usernameLower", "role", "permissions", "createdAt", "updatedAt"]
+    },
+    "HostingServer": {
+      "title": "HostingServer",
+      "description": "Shared Minecraft server managed by RMA Hosting and RMA Engine.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Creator UID." },
+        "name": { "type": "string" },
+        "gameMode": { "type": "string", "enum": ["LOBBY", "SURVIVAL", "SMP", "PVP", "CRYSTAL_BOX", "MINING", "CUSTOM"] },
+        "edition": { "type": "string", "enum": ["JAVA", "BEDROCK", "CROSSPLAY"] },
+        "mcVersion": { "type": "string" },
+        "software": { "type": "string", "enum": ["PAPER", "PURPUR", "VELOCITY", "FABRIC", "FORGE", "BEDROCK_BDS"] },
+        "ramMb": { "type": "integer" },
+        "cpuCores": { "type": "integer" },
+        "storageGb": { "type": "integer" },
+        "port": { "type": "integer" },
+        "hostAddress": { "type": "string" },
+        "bedrockAddress": { "type": "string", "description": "Optional Bedrock Edition server IP/domain." },
+        "bedrockPort": { "type": "integer", "description": "Optional Bedrock Edition UDP port (default 19132)." },
+        "supportAllVersions": { "type": "boolean", "description": "Whether ViaVersion/Backwards/Rewind + Geyser/Floodgate all-version crossplay is enabled." },
+        "maxPlayers": { "type": "integer", "description": "Target maximum concurrent players (1 to 100000, multi-proxy sharded cluster)." },
+        "status": { "type": "string", "enum": ["STOPPED", "STARTING", "RUNNING", "STOPPING", "FAILED", "FAILOVER"] },
+        "autoStartEnabled": { "type": "boolean" },
+        "autoStartTime": { "type": "string" },
+        "autoStopEnabled": { "type": "boolean" },
+        "autoStopTime": { "type": "string" },
+        "assignedNodeId": { "type": "string" },
+        "plugins": { "type": "array" },
+        "backupCount": { "type": "integer" },
+        "lastConsoleLine": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "gameMode", "edition", "mcVersion", "software", "ramMb", "cpuCores", "storageGb", "port", "hostAddress", "status", "autoStartEnabled", "autoStartTime", "autoStopEnabled", "autoStopTime", "plugins", "backupCount", "lastConsoleLine", "createdAt", "updatedAt"]
+    },
+    "HostingNode": {
+      "title": "HostingNode",
+      "description": "User-consented distributed hosting node participating in RMA failover.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nodeName": { "type": "string" },
+        "ownerUsername": { "type": "string" },
+        "platform": { "type": "string", "enum": ["LINUX_VPS", "DOCKER_HOST", "WINDOWS_AGENT", "MONITOR_ONLY"] },
+        "ramTotalGb": { "type": "integer" },
+        "ramSharedGb": { "type": "integer" },
+        "cpuTotalCores": { "type": "integer" },
+        "cpuSharedCores": { "type": "integer" },
+        "storageSharedGb": { "type": "integer" },
+        "sharingEnabled": { "type": "boolean" },
+        "consentAccepted": { "type": "boolean" },
+        "healthStatus": { "type": "string", "enum": ["ONLINE", "STANDBY", "OFFLINE", "DRAINING"] },
+        "failoverPriority": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "nodeName", "ownerUsername", "platform", "ramTotalGb", "ramSharedGb", "cpuTotalCores", "cpuSharedCores", "storageSharedGb", "sharingEnabled", "consentAccepted", "healthStatus", "failoverPriority", "createdAt", "updatedAt"]
+    },
+    "RankConfig": {
+      "title": "RankConfig",
+      "description": "Shared RMA Network rank and permission definition.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "code": { "type": "string" },
+        "displayName": { "type": "string" },
+        "colorHex": { "type": "string" },
+        "priority": { "type": "integer" },
+        "permissions": { "type": "array" },
+        "gameScopes": { "type": "array" },
+        "discordSynced": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "code", "displayName", "colorHex", "priority", "permissions", "gameScopes", "discordSynced", "createdAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Append-only operational and security audit log.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "category": { "type": "string", "enum": ["SERVER", "FAILOVER", "RANK", "AI", "NODE", "DISCORD", "SCHEDULE", "PERMISSION"] },
+        "title": { "type": "string" },
+        "detail": { "type": "string" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL", "SUCCESS"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "actorName", "category", "title", "detail", "severity", "createdAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Per-user RMA AI assistant conversation message.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sender": { "type": "string", "enum": ["USER", "MODEL"] },
+        "text": { "type": "string" },
+        "actionType": { "type": "string" },
+        "planJson": { "type": "string" },
+        "approvalState": { "type": "string", "enum": ["NONE", "PENDING", "APPROVED", "REJECTED", "EXECUTED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sender", "text", "approvalState", "createdAt"]
+    },
+    "BotConfig": {
+      "title": "BotConfig",
+      "description": "Shared Discord bot configuration and RMA Manager audit status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "botKey": { "type": "string", "enum": ["NETWORK_BOT", "HOSTING_BOT", "MANAGER_BOT"] },
+        "botName": { "type": "string" },
+        "connectionState": { "type": "string", "enum": ["READY_FOR_TOKEN", "CONFIGURED", "PAUSED"] },
+        "monitoredChannels": { "type": "array" },
+        "auditSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "botKey", "botName", "connectionState", "monitoredChannels", "auditSummary", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences."
+    },
+    "/users/{userId}/aiHistory/{msgId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "Private per-user RMA AI conversation history."
+    },
+    "/rmaMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/RmaMember" },
+      "description": "Member directory (no emails) with Owner-assigned granular permissions."
+    },
+    "/rmaServers/{serverId}": {
+      "schema": { "$ref": "#/entities/HostingServer" },
+      "description": "Shared RMA Network servers. Signed-in users can read & start; Owner & permitted users manage."
+    },
+    "/rmaNodes/{nodeId}": {
+      "schema": { "$ref": "#/entities/HostingNode" },
+      "description": "Shared distributed hosting node pool. Users manage their own consented nodes."
+    },
+    "/rmaRanks/{rankId}": {
+      "schema": { "$ref": "#/entities/RankConfig" },
+      "description": "Shared RMA Network rank definitions."
+    },
+    "/rmaBots/{botId}": {
+      "schema": { "$ref": "#/entities/BotConfig" },
+      "description": "Shared Discord bot configurations."
+    },
+    "/rmaAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable shared operational and permission audit logs."
+    }
+  }
+}

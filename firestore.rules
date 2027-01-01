@@ -1,0 +1,498 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Verified President/Owner account — holds all permissions across RMA NETWORK
+    function isSuperOwner() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'nkn661646@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function memberPath(uid) {
+      return /databases/$(database)/documents/rmaMembers/$(uid);
+    }
+
+    function hasPermission(perm) {
+      return isSuperOwner() || (
+        isSignedIn() &&
+        exists(memberPath(request.auth.uid)) &&
+        (
+          ('FULL_ADMIN' in get(memberPath(request.auth.uid)).data.permissions) ||
+          (perm in get(memberPath(request.auth.uid)).data.permissions)
+        )
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidStringList(items, maxSize) {
+      return items is list &&
+             items.size() <= maxSize &&
+             (items.size() == 0 || items[0] is string);
+    }
+
+    function isValidPermissionList(perms) {
+      return perms is list &&
+             perms.size() <= 16 &&
+             perms.hasOnly([
+               'START_SERVER',
+               'HOST_NODE',
+               'STOP_SERVER',
+               'BACKUP_SERVER',
+               'CREATE_SERVER',
+               'DELETE_SERVER',
+               'MANAGE_SCHEDULE',
+               'MANAGE_PLUGINS',
+               'TRIGGER_FAILOVER',
+               'MANAGE_RANKS',
+               'MANAGE_BOTS',
+               'VIEW_AUDIT',
+               'FULL_ADMIN'
+             ]);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.preferredEdition in ['JAVA', 'BEDROCK', 'CROSSPLAY'] &&
+             data.vpsConnected is bool &&
+             (!('engineEndpoint' in data) || (data.engineEndpoint is string && data.engineEndpoint.size() <= 200));
+    }
+
+    function isValidRmaMember(data, memberId) {
+      return data.userId == memberId &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 40 &&
+             data.usernameLower is string && data.usernameLower.size() >= 2 && data.usernameLower.size() <= 40 &&
+             data.role in ['OWNER', 'DELEGATED', 'HOST_PLAYER'] &&
+             isValidPermissionList(data.permissions);
+    }
+
+    function isValidHostingServer(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 50 &&
+             data.gameMode in ['LOBBY', 'SURVIVAL', 'SMP', 'PVP', 'CRYSTAL_BOX', 'MINING', 'CUSTOM'] &&
+             data.edition in ['JAVA', 'BEDROCK', 'CROSSPLAY'] &&
+             data.mcVersion is string && data.mcVersion.size() >= 3 && data.mcVersion.size() <= 20 &&
+             data.software in ['PAPER', 'PURPUR', 'VELOCITY', 'FABRIC', 'FORGE', 'BEDROCK_BDS'] &&
+             data.ramMb is int && data.ramMb >= 512 && data.ramMb <= 65536 &&
+             data.cpuCores is int && data.cpuCores >= 1 && data.cpuCores <= 32 &&
+             data.storageGb is int && data.storageGb >= 5 && data.storageGb <= 1000 &&
+             data.port is int && data.port >= 1024 && data.port <= 65535 &&
+             data.hostAddress is string && data.hostAddress.size() >= 3 && data.hostAddress.size() <= 120 &&
+             (!('bedrockAddress' in data) || (data.bedrockAddress is string && data.bedrockAddress.size() >= 3 && data.bedrockAddress.size() <= 120)) &&
+             (!('bedrockPort' in data) || (data.bedrockPort is int && data.bedrockPort >= 1024 && data.bedrockPort <= 65535)) &&
+             (!('supportAllVersions' in data) || data.supportAllVersions is bool) &&
+             (!('maxPlayers' in data) || (data.maxPlayers is int && data.maxPlayers >= 1 && data.maxPlayers <= 100000)) &&
+             data.status in ['STOPPED', 'STARTING', 'RUNNING', 'STOPPING', 'FAILED', 'FAILOVER'] &&
+             data.autoStartEnabled is bool &&
+             data.autoStartTime is string && data.autoStartTime.matches('^[0-2][0-9]:[0-5][0-9]$') &&
+             data.autoStopEnabled is bool &&
+             data.autoStopTime is string && data.autoStopTime.matches('^[0-2][0-9]:[0-5][0-9]$') &&
+             (!('assignedNodeId' in data) || (data.assignedNodeId is string && data.assignedNodeId.size() <= 128)) &&
+             isValidStringList(data.plugins, 25) &&
+             data.backupCount is int && data.backupCount >= 0 && data.backupCount <= 500 &&
+             data.lastConsoleLine is string && data.lastConsoleLine.size() <= 300;
+    }
+
+    function isValidHostingNode(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.nodeName is string && data.nodeName.size() >= 2 && data.nodeName.size() <= 50 &&
+             data.ownerUsername is string && data.ownerUsername.size() >= 2 && data.ownerUsername.size() <= 40 &&
+             data.platform in ['LINUX_VPS', 'DOCKER_HOST', 'WINDOWS_AGENT', 'MONITOR_ONLY'] &&
+             data.ramTotalGb is int && data.ramTotalGb >= 1 && data.ramTotalGb <= 512 &&
+             data.ramSharedGb is int && data.ramSharedGb >= 0 && data.ramSharedGb <= data.ramTotalGb &&
+             data.cpuTotalCores is int && data.cpuTotalCores >= 1 && data.cpuTotalCores <= 128 &&
+             data.cpuSharedCores is int && data.cpuSharedCores >= 0 && data.cpuSharedCores <= data.cpuTotalCores &&
+             data.storageSharedGb is int && data.storageSharedGb >= 0 && data.storageSharedGb <= 10000 &&
+             data.sharingEnabled is bool &&
+             data.consentAccepted is bool &&
+             (!data.sharingEnabled || data.consentAccepted == true) &&
+             data.healthStatus in ['ONLINE', 'STANDBY', 'OFFLINE', 'DRAINING'] &&
+             data.failoverPriority is int && data.failoverPriority >= 1 && data.failoverPriority <= 100;
+    }
+
+    function isValidRankConfig(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.code is string && data.code.size() >= 2 && data.code.size() <= 24 &&
+             data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 40 &&
+             data.colorHex is string && data.colorHex.matches('^#[0-9A-Fa-f]{6}$') &&
+             data.priority is int && data.priority >= 1 && data.priority <= 1000 &&
+             isValidStringList(data.permissions, 30) &&
+             isValidStringList(data.gameScopes, 10) &&
+             data.discordSynced is bool;
+    }
+
+    function isValidAuditLogEntry(data) {
+      return data.userId == request.auth.uid &&
+             data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 60 &&
+             data.category in ['SERVER', 'FAILOVER', 'RANK', 'AI', 'NODE', 'DISCORD', 'SCHEDULE', 'PERMISSION'] &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.detail is string && data.detail.size() <= 500 &&
+             data.severity in ['INFO', 'WARNING', 'CRITICAL', 'SUCCESS'];
+    }
+
+    function isValidAiMessage(data, userId) {
+      return data.userId == userId &&
+             data.sender in ['USER', 'MODEL'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 4000 &&
+             (!('actionType' in data) || (data.actionType is string && data.actionType.size() <= 40)) &&
+             (!('planJson' in data) || (data.planJson is string && data.planJson.size() <= 4000)) &&
+             data.approvalState in ['NONE', 'PENDING', 'APPROVED', 'REJECTED', 'EXECUTED'];
+    }
+
+    function isValidBotConfig(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.botKey in ['NETWORK_BOT', 'HOSTING_BOT', 'MANAGER_BOT'] &&
+             data.botName is string && data.botName.size() >= 2 && data.botName.size() <= 50 &&
+             data.connectionState in ['READY_FOR_TOKEN', 'CONFIGURED', 'PAUSED'] &&
+             isValidStringList(data.monitoredChannels, 30) &&
+             data.auditSummary is string && data.auditSummary.size() <= 1000;
+    }
+
+    function isValidServerWorldProps(data, serverId) {
+      return data.serverId == serverId &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.difficulty in ['peaceful', 'easy', 'normal', 'hard'] &&
+             data.gamemode in ['survival', 'creative', 'adventure', 'spectator'] &&
+             data.pvp is bool &&
+             data.keepInventory is bool &&
+             data.petRetention is bool &&
+             data.allowFlight is bool &&
+             data.whitelist is bool &&
+             data.hardcore is bool &&
+             data.spawnProtection is int && data.spawnProtection >= 0 && data.spawnProtection <= 256 &&
+             data.viewDistance is int && data.viewDistance >= 4 && data.viewDistance <= 16 &&
+             data.simulationDistance is int && data.simulationDistance >= 4 && data.simulationDistance <= 12 &&
+             data.motd is string && data.motd.size() <= 120 &&
+             data.worldMapUrl is string && data.worldMapUrl.size() <= 300 &&
+             (data.worldMapUrl == '' || data.worldMapUrl.matches('^https?://.+'));
+    }
+
+    function isValidPlayerCard(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.playerName is string && data.playerName.size() >= 2 && data.playerName.size() <= 32 &&
+             data.platform in ['JAVA', 'BEDROCK'] &&
+             data.serverName is string && data.serverName.size() <= 50 &&
+             data.rankLabel is string && data.rankLabel.size() >= 1 && data.rankLabel.size() <= 24 &&
+             data.status in ['ONLINE', 'OFFLINE'] &&
+             data.worldName is string && data.worldName.size() <= 40 &&
+             data.coordsText is string && data.coordsText.size() <= 60 &&
+             data.inventorySummary is string && data.inventorySummary.size() <= 400;
+    }
+
+    // ------------------------------------------------------------------
+    // Private User Profiles & Personal RMA AI History
+    // ------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'preferredEdition', 'vpsConnected', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'preferredEdition', 'engineEndpoint', 'vpsConnected', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (isSuperOwner() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredEdition', 'engineEndpoint', 'vpsConnected', 'updatedAt'])) ||
+                         (!isSuperOwner() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredEdition', 'updatedAt']))
+                       );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /aiHistory/{msgId} {
+        allow get: if isValidId(userId) && isValidId(msgId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(msgId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'sender', 'text', 'approvalState', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sender', 'text', 'actionType', 'planJson', 'approvalState', 'createdAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidAiMessage(incoming(), userId);
+
+        allow update: if isValidId(userId) && isValidId(msgId) &&
+                         isOwner(userId) &&
+                         isValidAiMessage(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().sender == existing().sender &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['approvalState']);
+
+        allow delete: if isValidId(userId) && isValidId(msgId) && isOwner(userId);
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Shared RMA Member Directory & Username-Based Permission Grants
+    // ------------------------------------------------------------------
+    match /rmaMembers/{memberId} {
+      allow get: if isValidId(memberId) && (isOwner(memberId) || isSuperOwner());
+      allow list: if isSuperOwner();
+
+      allow create: if isValidId(memberId) &&
+                       isOwner(memberId) &&
+                       incoming().keys().hasAll(['userId', 'username', 'usernameLower', 'role', 'permissions', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'username', 'usernameLower', 'role', 'permissions', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidRmaMember(incoming(), memberId) &&
+                       (
+                         (isSuperOwner() && incoming().role == 'OWNER') ||
+                         (!isSuperOwner() &&
+                          incoming().role == 'HOST_PLAYER' &&
+                          incoming().permissions.hasOnly(['START_SERVER', 'HOST_NODE']))
+                       );
+
+      allow update: if isValidId(memberId) &&
+                       isValidRmaMember(incoming(), memberId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         // Owner can assign/revoke any role or permission for other accounts
+                         (isSuperOwner() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['username', 'usernameLower', 'role', 'permissions', 'updatedAt']) &&
+                          (memberId == request.auth.uid ? incoming().role == 'OWNER' : incoming().role in ['DELEGATED', 'HOST_PLAYER'])) ||
+                         // Regular users can only edit their own username (never role/permissions)
+                         (isOwner(memberId) &&
+                          !isSuperOwner() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['username', 'usernameLower', 'updatedAt']))
+                       );
+
+      allow delete: if isValidId(memberId) && isSuperOwner() && memberId != request.auth.uid;
+    }
+
+    // ------------------------------------------------------------------
+    // Shared RMA Network Servers (Everyone can view & START; Owner/Permitted manage)
+    // ------------------------------------------------------------------
+    match /rmaServers/{serverId} {
+      allow get: if isValidId(serverId) && isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create: if isValidId(serverId) &&
+                       hasPermission('CREATE_SERVER') &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'name', 'gameMode', 'edition', 'mcVersion', 'software', 'ramMb', 'cpuCores', 'storageGb', 'port', 'hostAddress', 'status', 'autoStartEnabled', 'autoStartTime', 'autoStopEnabled', 'autoStopTime', 'plugins', 'backupCount', 'lastConsoleLine', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'gameMode', 'edition', 'mcVersion', 'software', 'ramMb', 'cpuCores', 'storageGb', 'port', 'hostAddress', 'bedrockAddress', 'bedrockPort', 'supportAllVersions', 'maxPlayers', 'status', 'autoStartEnabled', 'autoStartTime', 'autoStopEnabled', 'autoStopTime', 'assignedNodeId', 'plugins', 'backupCount', 'lastConsoleLine', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidHostingServer(incoming());
+
+      allow update: if isValidId(serverId) &&
+                       isSignedIn() &&
+                       isValidHostingServer(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         isSuperOwner() ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastConsoleLine', 'updatedAt']) &&
+                          existing().status == 'STOPPED' &&
+                          incoming().status == 'RUNNING') ||
+                         (exists(memberPath(request.auth.uid)) &&
+                          canDelegatedUpdateServer(incoming().diff(existing()).affectedKeys()))
+                       );
+
+      allow delete: if isValidId(serverId) && hasPermission('DELETE_SERVER');
+    }
+
+    function canDelegatedUpdateServer(affected) {
+      let member = get(memberPath(request.auth.uid)).data;
+      let perms = member.permissions;
+      return ('FULL_ADMIN' in perms) ||
+        (('STOP_SERVER' in perms) && affected.hasOnly(['status', 'lastConsoleLine', 'updatedAt'])) ||
+        (('BACKUP_SERVER' in perms) && affected.hasOnly(['backupCount', 'lastConsoleLine', 'updatedAt'])) ||
+        (('MANAGE_SCHEDULE' in perms) && affected.hasOnly(['autoStartEnabled', 'autoStartTime', 'autoStopEnabled', 'autoStopTime', 'updatedAt'])) ||
+        (('MANAGE_PLUGINS' in perms) && affected.hasOnly(['plugins', 'lastConsoleLine', 'updatedAt'])) ||
+        (('TRIGGER_FAILOVER' in perms) && affected.hasOnly(['assignedNodeId', 'status', 'lastConsoleLine', 'updatedAt']));
+    }
+
+    // ------------------------------------------------------------------
+    // Shared Distributed Hosting Nodes (Anyone signed in can host their own device)
+    // ------------------------------------------------------------------
+    match /rmaNodes/{nodeId} {
+      allow get: if isValidId(nodeId) && isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create: if isValidId(nodeId) &&
+                       isSignedIn() &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'nodeName', 'ownerUsername', 'platform', 'ramTotalGb', 'ramSharedGb', 'cpuTotalCores', 'cpuSharedCores', 'storageSharedGb', 'sharingEnabled', 'consentAccepted', 'healthStatus', 'failoverPriority', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'nodeName', 'ownerUsername', 'platform', 'ramTotalGb', 'ramSharedGb', 'cpuTotalCores', 'cpuSharedCores', 'storageSharedGb', 'sharingEnabled', 'consentAccepted', 'healthStatus', 'failoverPriority', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidHostingNode(incoming());
+
+      allow update: if isValidId(nodeId) &&
+                       isSignedIn() &&
+                       isValidHostingNode(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (isOwner(existing().userId) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['nodeName', 'ownerUsername', 'ramSharedGb', 'cpuSharedCores', 'storageSharedGb', 'sharingEnabled', 'consentAccepted', 'healthStatus', 'failoverPriority', 'updatedAt'])) ||
+                         (isSuperOwner() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['nodeName', 'ramSharedGb', 'cpuSharedCores', 'storageSharedGb', 'sharingEnabled', 'consentAccepted', 'healthStatus', 'failoverPriority', 'updatedAt'])) ||
+                         (hasPermission('TRIGGER_FAILOVER') &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['sharingEnabled', 'healthStatus', 'updatedAt']))
+                       );
+
+      allow delete: if isValidId(nodeId) && (isOwner(existing().userId) || isSuperOwner());
+    }
+
+    // ------------------------------------------------------------------
+    // Shared Ranks (Read: signed-in; Write: Owner or MANAGE_RANKS)
+    // ------------------------------------------------------------------
+    match /rmaRanks/{rankId} {
+      allow get: if isValidId(rankId) && isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create: if isValidId(rankId) &&
+                       hasPermission('MANAGE_RANKS') &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'code', 'displayName', 'colorHex', 'priority', 'permissions', 'gameScopes', 'discordSynced', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'code', 'displayName', 'colorHex', 'priority', 'permissions', 'gameScopes', 'discordSynced', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidRankConfig(incoming());
+
+      allow update: if isValidId(rankId) &&
+                       hasPermission('MANAGE_RANKS') &&
+                       isValidRankConfig(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'colorHex', 'priority', 'permissions', 'gameScopes', 'discordSynced', 'updatedAt']);
+
+      allow delete: if isValidId(rankId) && isSuperOwner();
+    }
+
+    // ------------------------------------------------------------------
+    // Shared Discord Bots (Read: signed-in; Write: Owner or MANAGE_BOTS)
+    // ------------------------------------------------------------------
+    match /rmaBots/{botId} {
+      allow get: if isValidId(botId) && isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create: if isValidId(botId) &&
+                       hasPermission('MANAGE_BOTS') &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'botKey', 'botName', 'connectionState', 'monitoredChannels', 'auditSummary', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'botKey', 'botName', 'connectionState', 'monitoredChannels', 'auditSummary', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidBotConfig(incoming());
+
+      allow update: if isValidId(botId) &&
+                       hasPermission('MANAGE_BOTS') &&
+                       isValidBotConfig(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['botName', 'connectionState', 'monitoredChannels', 'auditSummary', 'updatedAt']);
+
+      allow delete: if isValidId(botId) && isSuperOwner();
+    }
+
+    // ------------------------------------------------------------------
+    // Append-Only Shared Audit Logs (Read: Owner or VIEW_AUDIT; Create: signed-in)
+    // ------------------------------------------------------------------
+    match /rmaAuditLogs/{logId} {
+      allow get: if isValidId(logId) && hasPermission('VIEW_AUDIT');
+      allow list: if hasPermission('VIEW_AUDIT');
+
+      allow create: if isValidId(logId) &&
+                       isSignedIn() &&
+                       incoming().keys().hasAll(['userId', 'actorName', 'category', 'title', 'detail', 'severity', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'actorName', 'category', 'title', 'detail', 'severity', 'createdAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidAuditLogEntry(incoming());
+
+      allow update: if false;
+      allow delete: if isValidId(logId) && isSuperOwner();
+    }
+
+    // ------------------------------------------------------------------
+    // Per-Server Slimeport World Properties & Live Map URL
+    // ------------------------------------------------------------------
+    match /rmaServerProps/{serverId} {
+      allow get: if isValidId(serverId) && isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create, update: if isValidId(serverId) &&
+                               (isSuperOwner() || hasPermission('MANAGE_PLUGINS')) &&
+                               incoming().userId == request.auth.uid &&
+                               incoming().keys().hasAll(['serverId', 'userId', 'difficulty', 'gamemode', 'pvp', 'keepInventory', 'petRetention', 'allowFlight', 'whitelist', 'hardcore', 'spawnProtection', 'viewDistance', 'simulationDistance', 'motd', 'worldMapUrl', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['serverId', 'userId', 'difficulty', 'gamemode', 'pvp', 'keepInventory', 'petRetention', 'allowFlight', 'whitelist', 'hardcore', 'spawnProtection', 'viewDistance', 'simulationDistance', 'motd', 'worldMapUrl', 'updatedAt']) &&
+                               isValidTimestamp(incoming().updatedAt) &&
+                               isValidServerWorldProps(incoming(), serverId);
+
+      allow delete: if isValidId(serverId) && isSuperOwner();
+    }
+
+    // ------------------------------------------------------------------
+    // Shared Player Cards & Inventory Notes (Slimeport Player View)
+    // ------------------------------------------------------------------
+    match /rmaPlayers/{playerId} {
+      allow get: if isValidId(playerId) && isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create: if isValidId(playerId) &&
+                       (isSuperOwner() || hasPermission('MANAGE_RANKS') || hasPermission('MANAGE_PLUGINS')) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'playerName', 'platform', 'serverName', 'rankLabel', 'status', 'worldName', 'coordsText', 'inventorySummary', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'playerName', 'platform', 'serverName', 'rankLabel', 'status', 'worldName', 'coordsText', 'inventorySummary', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidPlayerCard(incoming());
+
+      allow update: if isValidId(playerId) &&
+                       (isSuperOwner() || hasPermission('MANAGE_RANKS') || hasPermission('MANAGE_PLUGINS')) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().userId == existing().userId &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidPlayerCard(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['playerName', 'platform', 'serverName', 'rankLabel', 'status', 'worldName', 'coordsText', 'inventorySummary', 'updatedAt']);
+
+      allow delete: if isValidId(playerId) && (isSuperOwner() || hasPermission('MANAGE_RANKS'));
+    }
+  }
+}

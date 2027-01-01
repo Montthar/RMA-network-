@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">RMA Network</string>
+    <string name="shortcut_hosting_short">RMA Hosting</string>
+    <string name="shortcut_hosting_long">فتح لوحة سيرفرات RMA Hosting</string>
+    <string name="shortcut_ai_short">RMA AI</string>
+    <string name="shortcut_ai_long">التحدث مع مساعد RMA AI</string>
+    <string name="tagline_subtitle">منصة استضافة Minecraft وشبكة ألعاب متكاملة بالذكاء الاصطناعي</string>
+    <string name="sign_in_google">تسجيل الدخول عبر Google</string>
+    <string name="nav_network">الشبكة</string>
+    <string name="nav_hosting">الاستضافة</string>
+    <string name="nav_ai">RMA AI</string>
+    <string name="nav_nodes">الأجهزة</string>
+    <string name="nav_admin">الإدارة</string>
+</resources>

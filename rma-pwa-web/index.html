@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0E1A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="RMA Hosting" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <title>RMA NETWORK + HOSTING</title>
+  <style>
+    :root {
+      --bg: #06070d;
+      --card: rgba(18, 23, 42, 0.94);
+      --subcard: #0b1022;
+      --line: #283357;
+      --blue: #38bdf8;
+      --blue2: #2563eb;
+      --purple: #a855f7;
+      --purple2: #7c3aed;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(180deg, #0a1026 0%, var(--bg) 55%, #120826 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 16px 48px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .header {
+      display: flex; align-items: center; gap: 12px; padding: 14px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    }
+    .header img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+    .title { font-size: 18px; font-weight: 800; margin: 0; }
+    .sub { font-size: 12px; color: var(--blue); margin: 2px 0 0; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .item {
+      background: var(--subcard); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid currentColor; display: inline-block;
+    }
+    .pill-owner { color: var(--purple); background: rgba(168,85,247,.16); }
+    .pill-del { color: var(--amber); background: rgba(245,158,11,.15); }
+    .pill-host { color: var(--blue); background: rgba(56,189,248,.14); }
+    .pill-run { color: var(--green); background: rgba(16,185,129,.14); }
+    .pill-stop { color: var(--muted); background: rgba(148,163,184,.12); }
+    .pill-off { color: var(--red); background: rgba(239,68,68,.14); }
+    button, .linkbtn {
+      border: none; border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 13px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px;
+    }
+    .grow { flex: 1; }
+    .btn-blue { background: var(--blue2); color: #fff; }
+    .btn-purple { background: var(--purple2); color: #fff; }
+    .btn-green { background: var(--green); color: #051610; }
+    .btn-amber { background: var(--amber); color: #191103; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--blue); border: 1px solid var(--line); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    input[type="text"], input[type="number"], select {
+      width: 100%; background: #070a15; color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 12px; font-size: 14px;
+    }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .banner {
+      padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--blue); color: var(--blue); background: rgba(56,189,248,.1);
+    }
+    .banner.err { border-color: var(--red); color: var(--red); background: rgba(239,68,68,.12); }
+    .banner.ok { border-color: var(--green); color: var(--green); background: rgba(16,185,129,.12); }
+    .perms { display: flex; flex-wrap: wrap; gap: 6px; }
+    .checkline { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin: 4px 0; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal {
+      width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto;
+      background: #0f152a; border: 1px solid var(--purple); border-radius: 20px; padding: 18px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <img src="./icon-512.png" alt="RMA Logo" />
+      <div style="flex:1">
+        <h1 class="title">RMA NETWORK + HOSTING</h1>
+        <p class="sub">لوحة ويب رسمية • الصلاحيات مربوطة بحساب المالك عبر Google</p>
+      </div>
+      <span id="roleBadge" class="pill pill-host">غير مسجّل</span>
+    </div>
+
+    <div id="statusBanner" class="banner" hidden></div>
+
+    <!-- Setup notice if firebase-config.js is missing -->
+    <div id="setupCard" class="card" hidden>
+      <h2 style="margin:0;font-size:16px;color:var(--amber)">يلزم إكمال ربط الموقع بـ Firebase</h2>
+      <div class="note">
+        لتشغيل الموقع بنفس قاعدة البيانات ونظام الصلاحيات:
+        1) في Firebase Console افتح مشروع <b>gen-lang-client-0479628641</b> وأضف Web App.
+        2) انسخ ملف <b>firebase-config.example.js</b> إلى <b>firebase-config.js</b> واملأ القيم.
+        3) أضف رابط موقعك في <b>Authentication → Settings → Authorized domains</b>.
+      </div>
+      <a class="linkbtn btn-purple" href="https://discord.gg/pucc3pZV9" target="_blank" rel="noopener">مجتمع Discord</a>
+    </div>
+
+    <!-- Google Sign-In Gate -->
+    <div id="authCard" class="card" hidden>
+      <h2 style="margin:0;font-size:18px">تسجيل الدخول بحساب Google</h2>
+      <div class="note">
+        حساب المالك الموثّق هو الوحيد الذي يملك كل الصلاحيات وإعطاء الصلاحيات للآخرين واستبدال حزم السيرفرات.
+        أي حساب آخر يمكنه اختيار اسمه، تشغيل السيرفرات المتوقفة، وجعل جهازه عقدة استضافة بديلة عند الانتقال.
+      </div>
+      <div class="row">
+        <button id="googleSignInBtn" class="btn-blue grow">تسجيل الدخول عبر Google</button>
+        <a class="linkbtn btn-purple" href="https://discord.gg/pucc3pZV9" target="_blank" rel="noopener">Discord</a>
+      </div>
+    </div>
+
+    <!-- Main Authenticated Panel -->
+    <div id="mainPanel" hidden style="display:flex;flex-direction:column;gap:14px;">
+      <!-- Profile & Username -->
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0;font-size:16px">اسمي وصلاحياتي في RMA</h2>
+          <button id="signOutBtn" class="btn-ghost">تسجيل الخروج</button>
+        </div>
+        <div class="note" id="identityNote"></div>
+        <div class="row">
+          <input id="myUsernameInput" type="text" maxlength="40" placeholder="اختر اسمك ليمنحك المالك الصلاحيات" style="flex:1;min-width:180px" />
+          <button id="saveUsernameBtn" class="btn-blue">حفظ الاسم</button>
+        </div>
+        <div id="myPermsBox" class="perms"></div>
+      </div>
+
+      <!-- Owner-only Permission Grant by Username -->
+      <div id="ownerPermissionsCard" class="card" hidden>
+        <h2 style="margin:0;font-size:16px;color:var(--purple)">منح الصلاحيات للحسابات بالاسم (خاص بالمالك فقط)</h2>
+        <input id="memberSearchInput" type="text" placeholder="ابحث بالاسم الذي وضعه الحساب..." />
+        <div id="membersList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <!-- Servers -->
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0;font-size:16px">سيرفرات RMA Hosting</h2>
+          <button id="openCreateServerBtn" class="btn-blue" hidden>سيرفر جديد</button>
+        </div>
+        <div class="note">
+          المصادقة: حسابات Minecraft الرسمية فقط (Java / Bedrock عبر Geyser + Floodgate).
+        </div>
+        <div id="serversList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <!-- Hosting Nodes (Failover Pool) -->
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0;font-size:16px">أجهزة الاستضافة والانتقال (Hosting Nodes)</h2>
+          <button id="openAddNodeBtn" class="btn-purple">اجعل جهازك استضافة</button>
+        </div>
+        <div class="note">
+          لا يتم استخدام موارد أي جهاز إلا بموافقة صاحبه الصريحة. يمكنك إيقاف مشاركة جهازك أو إزالته في أي وقت.
+        </div>
+        <div id="nodesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <!-- Audit Log (Owner or VIEW_AUDIT) -->
+      <div id="auditCard" class="card" hidden>
+        <h2 style="margin:0;font-size:16px">سجل التدقيق والأمان</h2>
+        <div id="auditList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Root -->
+  <div id="modalBg" class="modal-bg" hidden>
+    <div id="modalBox" class="modal"></div>
+  </div>
+
+  <script src="./firebase-config.js" onerror="window.__RMA_CONFIG_MISSING=true;"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
+      onSnapshot, query, orderBy, limit, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const DEFAULT_PERMS = ["START_SERVER", "HOST_NODE"];
+    const PERM_SPECS = [
+      { key: "START_SERVER", label: "تشغيل السيرفر", isDefault: true },
+      { key: "HOST_NODE", label: "مشاركة جهازه للاستضافة", isDefault: true },
+      { key: "STOP_SERVER", label: "إطفاء وإعادة تشغيل السيرفر" },
+      { key: "BACKUP_SERVER", label: "نسخ احتياطية" },
+      { key: "CREATE_SERVER", label: "إنشاء سيرفرات جديدة" },
+      { key: "DELETE_SERVER", label: "حذف سيرفرات" },
+      { key: "MANAGE_SCHEDULE", label: "تعديل الجدولة التلقائية" },
+      { key: "MANAGE_PLUGINS", label: "إضافة Plugins" },
+      { key: "TRIGGER_FAILOVER", label: "تشغيل الانتقال التلقائي (Failover)" },
+      { key: "MANAGE_RANKS", label: "إدارة الرتب" },
+      { key: "MANAGE_BOTS", label: "إدارة البوتات" },
+      { key: "VIEW_AUDIT", label: "عرض سجل التدقيق" },
+      { key: "FULL_ADMIN", label: "مشرف عام (بدون تعديل المالك)" }
+    ];
+    const PERM_LABEL = Object.fromEntries(PERM_SPECS.map(p => [p.key, p.label]));
+
+    const BUNDLE_PRESETS = [
+      { label: "Survival Pro", name: "RMA-Survival-V2", gameMode: "SURVIVAL", software: "PURPUR", ramMb: 6144, cpuCores: 4, storageGb: 45, plugins: ["LuckPerms", "Geyser", "Floodgate", "GriefPrevention"] },
+      { label: "SMP Clans", name: "RMA-SMP-V2", gameMode: "SMP", software: "PAPER", ramMb: 4096, cpuCores: 2, storageGb: 35, plugins: ["LuckPerms", "Geyser", "Floodgate", "Clans"] },
+      { label: "PvP Arena", name: "RMA-PvP-V2", gameMode: "PVP", software: "PURPUR", ramMb: 4096, cpuCores: 3, storageGb: 25, plugins: ["LuckPerms", "Geyser", "Floodgate", "Duels"] },
+      { label: "Crystal Box", name: "RMA-Crystal-V2", gameMode: "CRYSTAL_BOX", software: "PURPUR", ramMb: 4096, cpuCores: 3, storageGb: 25, plugins: ["LuckPerms", "Geyser", "Floodgate", "WorldGuard"] },
+      { label: "Mining World", name: "RMA-Mining-V2", gameMode: "MINING", software: "PAPER", ramMb: 4096, cpuCores: 2, storageGb: 30, plugins: ["LuckPerms", "Geyser", "Floodgate", "PrisonMines"] },
+      { label: "Velocity Lobby", name: "RMA-Lobby-V2", gameMode: "LOBBY", software: "VELOCITY", ramMb: 2048, cpuCores: 2, storageGb: 15, plugins: ["LuckPerms", "Geyser", "Floodgate"] }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const show = (id, visible) => { $(id).hidden = !visible; };
+
+    function banner(msg, type = "") {
+      const b = $("statusBanner");
+      b.className = "banner" + (type ? " " + type : "");
+      b.textContent = msg;
+      b.hidden = !msg;
+    }
+
+    function el(tag, attrs = {}, text = "") {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === "class") node.className = v;
+        else if (k === "style") node.setAttribute("style", v);
+        else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, v);
+      }
+      if (text !== "") node.textContent = text;
+      return node;
+    }
+
+    function closeModal() {
+      show("modalBg", false);
+      $("modalBox").replaceChildren();
+    }
+    $("modalBg").addEventListener("click", (e) => {
+      if (e.target === $("modalBg")) closeModal();
+    });
+
+    const cfg = window.RMA_FIREBASE_CONFIG;
+    const settings = window.RMA_SETTINGS || {
+      databaseId: "ai-studio-android-rmanetwo-511a0b41-1e7d-4e50-be9f-3c1a7d6c5ada",
+      ownerEmail: "nkn661646@gmail.com"
+    };
+
+    if (window.__RMA_CONFIG_MISSING || !cfg || !cfg.apiKey || cfg.apiKey.includes("YOUR_")) {
+      show("setupCard", true);
+      throw new Error("Missing firebase-config.js");
+    }
+
+    const app = initializeApp(cfg);
+    const auth = getAuth(app);
+    const db = getFirestore(app, settings.databaseId);
+
+    let currentUser = null;
+    let isSuperOwner = false;
+    let myMember = null;
+    let allMembers = [];
+    let servers = [];
+    let nodes = [];
+    let auditLogs = [];
+    let unsubs = [];
+
+    function clearUnsubs() {
+      unsubs.forEach(fn => { try { fn(); } catch (_) {} });
+      unsubs = [];
+    }
+
+    function hasPerm(perm) {
+      if (isSuperOwner) return true;
+      if (DEFAULT_PERMS.includes(perm)) return true;
+      const perms = (myMember && Array.isArray(myMember.permissions)) ? myMember.permissions : [];
+      return perms.includes("FULL_ADMIN") || perms.includes(perm);
+    }
+
+    function actorName() {
+      return (myMember && myMember.username) || (currentUser && currentUser.displayName) || "RMA Player";
+    }
+
+    function shortTag(uid) {
+      return "#" + String(uid || "0000").slice(-4);
+    }
+
+    async function writeAudit(category, title, detail, severity = "INFO") {
+      if (!currentUser) return;
+      try {
+        await addDoc(collection(db, "rmaAuditLogs"), {
+          userId: currentUser.uid,
+          actorName: actorName().slice(0, 60),
+          category,
+          title: title.slice(0, 100),
+          detail: detail.slice(0, 500),
+          severity,
+          createdAt: serverTimestamp()
+        });
+      } catch (_) {}
+    }
+
+    function renderRoleAndPerms() {
+      const badge = $("roleBadge");
+      if (isSuperOwner) {
+        badge.className = "pill pill-owner";
+        badge.textContent = "رئيس السيرفر (OWNER)";
+        $("identityNote").textContent = "حسابك مربوط بصلاحيات المالك الكاملة. أنت الوحيد الذي يمنح الصلاحيات للآخرين ويستبدل حزم السيرفرات.";
+      } else if (myMember && myMember.role === "DELEGATED") {
+        badge.className = "pill pill-del";
+        badge.textContent = "صلاحيات مخصصة";
+        $("identityNote").textContent = "تم منحك صلاحيات إضافية من المالك. مُعرّفك المختصر: " + shortTag(currentUser.uid);
+      } else {
+        badge.className = "pill pill-host";
+        badge.textContent = "مضيف / مشغّل";
+        $("identityNote").textContent = "يمكنك تشغيل السيرفرات وجعل جهازك عقدة استضافة بديلة. ضع اسمك ليتمكن المالك من منحك صلاحيات. مُعرّفك: " + shortTag(currentUser.uid);
+      }
+
+      if (myMember && myMember.username) {
+        $("myUsernameInput").value = myMember.username;
+      }
+
+      const box = $("myPermsBox");
+      box.replaceChildren();
+      if (isSuperOwner) {
+        box.appendChild(el("span", { class: "pill pill-owner" }, "كل الصلاحيات الكاملة"));
+      } else {
+        const list = Array.from(new Set([...DEFAULT_PERMS, ...((myMember && myMember.permissions) || [])]));
+        list.forEach(k => {
+          box.appendChild(el("span", { class: DEFAULT_PERMS.includes(k) ? "pill pill-run" : "pill pill-del" }, PERM_LABEL[k] || k));
+        });
+      }
+
+      show("ownerPermissionsCard", isSuperOwner);
+      show("openCreateServerBtn", hasPerm("CREATE_SERVER"));
+      show("auditCard", hasPerm("VIEW_AUDIT"));
+    }
+
+    function renderMembers() {
+      const list = $("membersList");
+      list.replaceChildren();
+      if (!isSuperOwner) return;
+      const q = $("memberSearchInput").value.trim().toLowerCase();
+      const filtered = allMembers
+        .filter(m => m.role !== "OWNER")
+        .filter(m => !q || (m.usernameLower || "").includes(q) || shortTag(m.userId).toLowerCase().includes(q));
+
+      if (filtered.length === 0) {
+        list.appendChild(el("div", { class: "note" }, "لا توجد حسابات أخرى مطابقة حالياً."));
+        return;
+      }
+
+      filtered.forEach(m => {
+        const extras = (m.permissions || []).filter(p => !DEFAULT_PERMS.includes(p));
+        const item = el("div", { class: "item" });
+        const top = el("div", { class: "row" });
+        const info = el("div");
+        info.appendChild(el("strong", {}, m.username + " " + shortTag(m.userId)));
+        info.appendChild(el("div", { class: "note" }, extras.length ? extras.length + " صلاحيات مخصصة" : "تشغيل + استضافة جهازه فقط"));
+        const btn = el("button", { class: "btn-purple", onclick: () => openGrantModal(m) }, "تعديل الصلاحيات");
+        top.append(info, btn);
+        item.appendChild(top);
+        list.appendChild(item);
+      });
+    }
+
+    function openGrantModal(member) {
+      const box = $("modalBox");
+      box.replaceChildren();
+      box.appendChild(el("h3", { style: "margin:0" }, "صلاحيات " + member.username + " " + shortTag(member.userId)));
+      box.appendChild(el("div", { class: "note" }, "التشغيل واستضافة الجهاز مفعّلة افتراضياً للجميع. اختر الصلاحيات الإضافية:"));
+
+      const selected = new Set((member.permissions || []).filter(p => !DEFAULT_PERMS.includes(p)));
+      PERM_SPECS.filter(p => !p.isDefault).forEach(spec => {
+        const line = el("label", { class: "checkline" });
+        const cb = el("input", { type: "checkbox" });
+        cb.checked = selected.has(spec.key);
+        cb.addEventListener("change", () => {
+          if (cb.checked) selected.add(spec.key);
+          else selected.delete(spec.key);
+        });
+        line.append(cb, el("span", {}, spec.label));
+        box.appendChild(line);
+      });
+
+      const actions = el("div", { class: "row" });
+      actions.appendChild(el("button", {
+        class: "btn-purple grow",
+        onclick: async () => {
+          const extras = Array.from(selected);
+          const finalPerms = Array.from(new Set([...DEFAULT_PERMS, ...extras]));
+          try {
+            await updateDoc(doc(db, "rmaMembers", member.userId), {
+              role: extras.length ? "DELEGATED" : "HOST_PLAYER",
+              permissions: finalPerms,
+              updatedAt: serverTimestamp()
+            });
+            await writeAudit("PERMISSION", "تحديث صلاحيات: " + member.username, extras.map(k => PERM_LABEL[k] || k).join(", ") || "افتراضية", "WARNING");
+            banner("تم حفظ صلاحيات " + member.username, "ok");
+            closeModal();
+          } catch (e) {
+            banner(e.message || "تعذر حفظ الصلاحيات.", "err");
+          }
+        }
+      }, "حفظ الصلاحيات"));
+      actions.appendChild(el("button", { class: "btn-ghost", onclick: closeModal }, "إلغاء"));
+      box.appendChild(actions);
+      show("modalBg", true);
+    }
+
+    function renderServers() {
+      const list = $("serversList");
+      list.replaceChildren();
+      if (servers.length === 0) {
+        list.appendChild(el("div", { class: "note" }, "لا توجد سيرفرات مسجلة بعد."));
+        return;
+      }
+
+      servers.forEach(s => {
+        const isRun = s.status === "RUNNING";
+        const item = el("div", { class: "item" });
+        const top = el("div", { class: "row" });
+        const info = el("div");
+        info.appendChild(el("strong", {}, s.name));
+        info.appendChild(el("div", { class: "note" }, `${s.gameMode} • ${s.software} ${s.mcVersion} • ${Math.round((s.ramMb || 4096) / 1024)}GB RAM • Port ${s.port}`));
+        const badge = el("span", { class: "pill " + (isRun ? "pill-run" : "pill-stop") }, s.status);
+        top.append(info, badge);
+        item.appendChild(top);
+        item.appendChild(el("div", { class: "note" }, "> " + (s.lastConsoleLine || "")));
+
+        const actions = el("div", { class: "row" });
+        const canStop = hasPerm("STOP_SERVER");
+        const powerBtn = el("button", {
+          class: (isRun ? "btn-red" : "btn-green") + " grow",
+          onclick: async () => {
+            if (!navigator.onLine) return banner("تشغيل وإطفاء السيرفر يتطلب إنترنت.", "err");
+            const action = isRun ? "STOP" : "START";
+            const newStatus = isRun ? "STOPPED" : "RUNNING";
+            const line = `[${actorName()}] ${action} ${s.name}`;
+            try {
+              await updateDoc(doc(db, "rmaServers", s.id), {
+                status: newStatus,
+                lastConsoleLine: line,
+                updatedAt: serverTimestamp()
+              });
+              await writeAudit("SERVER", `${action}: ${s.name}`, line, action === "STOP" ? "WARNING" : "INFO");
+              banner(isRun ? "تم إطفاء السيرفر." : "تم تشغيل السيرفر!", "ok");
+            } catch (e) {
+              banner(e.message || "ليست لديك صلاحية لهذا الإجراء.", "err");
+            }
+          }
+        }, isRun ? (canStop ? "إطفاء السيرفر" : "يعمل الآن") : "تشغيل السيرفر");
+        if (isRun && !canStop) powerBtn.disabled = true;
+        actions.appendChild(powerBtn);
+
+        if (isSuperOwner) {
+          actions.appendChild(el("button", {
+            class: "btn-amber",
+            onclick: () => openReplaceBundleModal(s)
+          }, "استبدال الحزمة"));
+        }
+        if (hasPerm("DELETE_SERVER")) {
+          actions.appendChild(el("button", {
+            class: "btn-ghost",
+            style: "color:#ef4444;border-color:#ef4444",
+            onclick: async () => {
+              if (!confirm("حذف السيرفر " + s.name + "؟")) return;
+              try {
+                await deleteDoc(doc(db, "rmaServers", s.id));
+                await writeAudit("SERVER", "حذف سيرفر: " + s.name, "تم الحذف من الويب", "WARNING");
+                banner("تم حذف السيرفر.", "ok");
+              } catch (e) {
+                banner(e.message || "تعذر الحذف.", "err");
+              }
+            }
+          }, "حذف"));
+        }
+        item.appendChild(actions);
+        list.appendChild(item);
+      });
+    }
+
+    function openCreateServerModal() {
+      const box = $("modalBox");
+      box.replaceChildren();
+      box.appendChild(el("h3", { style: "margin:0" }, "إنشاء سيرفر جديد"));
+      const nameIn = el("input", { type: "text", placeholder: "اسم السيرفر (مثال: RMA-Survival)" });
+      const modeSel = el("select");
+      ["LOBBY", "SURVIVAL", "SMP", "PVP", "CRYSTAL_BOX", "MINING", "CUSTOM"].forEach(m => modeSel.appendChild(el("option", { value: m }, m)));
+      const engSel = el("select");
+      ["PURPUR", "PAPER", "VELOCITY", "FABRIC", "FORGE", "BEDROCK_BDS"].forEach(e => engSel.appendChild(el("option", { value: e }, e)));
+      const ramIn = el("input", { type: "number", value: "4096", min: "512", max: "65536" });
+      const portIn = el("input", { type: "number", value: "25565", min: "1024", max: "65535" });
+      box.append(el("label", {}, "الاسم"), nameIn, el("label", {}, "اللعبة"), modeSel, el("label", {}, "المحرك"), engSel, el("label", {}, "RAM (MB)"), ramIn, el("label", {}, "المنفذ"), portIn);
+      const actions = el("div", { class: "row" });
+      actions.appendChild(el("button", {
+        class: "btn-blue grow",
+        onclick: async () => {
+          const name = nameIn.value.trim();
+          if (name.length < 2) return banner("أدخل اسماً صالحاً للسيرفر.", "err");
+          try {
+            await addDoc(collection(db, "rmaServers"), {
+              userId: currentUser.uid,
+              name,
+              gameMode: modeSel.value,
+              edition: "CROSSPLAY",
+              mcVersion: "1.21.4",
+              software: engSel.value,
+              ramMb: Math.max(512, Math.min(65536, parseInt(ramIn.value, 10) || 4096)),
+              cpuCores: 2,
+              storageGb: 30,
+              port: Math.max(1024, Math.min(65535, parseInt(portIn.value, 10) || 25565)),
+              hostAddress: "play.rma-network.local",
+              status: "STOPPED",
+              autoStartEnabled: false,
+              autoStartTime: "14:00",
+              autoStopEnabled: false,
+              autoStopTime: "02:00",
+              plugins: ["LuckPerms", "Geyser", "Floodgate"],
+              backupCount: 0,
+              lastConsoleLine: "[RMA Engine] Created from Web.",
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            });
+            await writeAudit("SERVER", "إنشاء سيرفر: " + name, modeSel.value + " • " + engSel.value, "SUCCESS");
+            banner("تم إنشاء السيرفر بنجاح!", "ok");
+            closeModal();
+          } catch (e) {
+            banner(e.message || "تعذر الإنشاء.", "err");
+          }
+        }
+      }, "إنشاء"));
+      actions.appendChild(el("button", { class: "btn-ghost", onclick: closeModal }, "إلغاء"));
+      box.appendChild(actions);
+      show("modalBg", true);
+    }
+
+    function openReplaceBundleModal(srv) {
+      const box = $("modalBox");
+      box.replaceChildren();
+      box.appendChild(el("h3", { style: "margin:0" }, "استبدال " + srv.name + " بحزمة جديدة"));
+      box.appendChild(el("div", { class: "note" }, "اختر حزمة جاهزة لتبديل بيانات السيرفر بالكامل:"));
+      const presetWrap = el("div", { class: "perms" });
+      const nameIn = el("input", { type: "text", value: srv.name });
+      const modeSel = el("select");
+      ["LOBBY", "SURVIVAL", "SMP", "PVP", "CRYSTAL_BOX", "MINING", "CUSTOM"].forEach(m => {
+        const opt = el("option", { value: m }, m);
+        if (m === srv.gameMode) opt.selected = true;
+        modeSel.appendChild(opt);
+      });
+      const engSel = el("select");
+      ["PURPUR", "PAPER", "VELOCITY", "FABRIC", "FORGE", "BEDROCK_BDS"].forEach(e => {
+        const opt = el("option", { value: e }, e);
+        if (e === srv.software) opt.selected = true;
+        engSel.appendChild(opt);
+      });
+      const ramIn = el("input", { type: "number", value: String(srv.ramMb || 4096) });
+      const pluginsIn = el("input", { type: "text", value: (srv.plugins || []).join(", ") });
+
+      BUNDLE_PRESETS.forEach(p => {
+        presetWrap.appendChild(el("button", {
+          class: "btn-ghost",
+          style: "min-height:36px;padding:6px 10px;font-size:12px",
+          onclick: () => {
+            nameIn.value = p.name;
+            modeSel.value = p.gameMode;
+            engSel.value = p.software;
+            ramIn.value = String(p.ramMb);
+            pluginsIn.value = p.plugins.join(", ");
+          }
+        }, p.label));
+      });
+
+      box.append(presetWrap, el("label", {}, "الاسم الجديد"), nameIn, el("label", {}, "اللعبة"), modeSel, el("label", {}, "المحرك"), engSel, el("label", {}, "RAM (MB)"), ramIn, el("label", {}, "الإضافات"), pluginsIn);
+      const actions = el("div", { class: "row" });
+      actions.appendChild(el("button", {
+        class: "btn-amber grow",
+        onclick: async () => {
+          const newName = nameIn.value.trim();
+          if (newName.length < 2) return banner("أدخل اسماً صالحاً.", "err");
+          const plugins = pluginsIn.value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 25);
+          try {
+            await updateDoc(doc(db, "rmaServers", srv.id), {
+              name: newName,
+              gameMode: modeSel.value,
+              software: engSel.value,
+              ramMb: Math.max(512, Math.min(65536, parseInt(ramIn.value, 10) || 4096)),
+              plugins,
+              status: "STOPPED",
+              lastConsoleLine: `[RMA Engine] Replaced ${srv.name} -> ${newName}`,
+              updatedAt: serverTimestamp()
+            });
+            await writeAudit("SERVER", `استبدال حزمة: ${srv.name} -> ${newName}`, modeSel.value + " • " + engSel.value, "WARNING");
+            banner("تم استبدال السيرفر بحزمة " + newName, "ok");
+            closeModal();
+          } catch (e) {
+            banner(e.message || "تعذر الاستبدال.", "err");
+          }
+        }
+      }, "استبدال الآن"));
+      actions.appendChild(el("button", { class: "btn-ghost", onclick: closeModal }, "إلغاء"));
+      box.appendChild(actions);
+      show("modalBg", true);
+    }
+
+    function renderNodes() {
+      const list = $("nodesList");
+      list.replaceChildren();
+      if (nodes.length === 0) {
+        list.appendChild(el("div", { class: "note" }, "لا توجد أجهزة مسجلة للاستضافة البديلة بعد."));
+        return;
+      }
+
+      nodes.forEach(n => {
+        const isMine = n.userId === currentUser.uid;
+        const canManage = isMine || isSuperOwner;
+        const item = el("div", { class: "item" });
+        const top = el("div", { class: "row" });
+        const info = el("div");
+        info.appendChild(el("strong", {}, n.nodeName));
+        info.appendChild(el("div", { class: "note" }, `${isMine ? "جهازك" : "المضيف: " + n.ownerUsername} • ${n.platform} • ${n.ramSharedGb}/${n.ramTotalGb}GB RAM • أولوية #${n.failoverPriority}`));
+        const stClass = n.healthStatus === "ONLINE" ? "pill-run" : (n.healthStatus === "OFFLINE" ? "pill-off" : "pill-stop");
+        top.append(info, el("span", { class: "pill " + stClass }, n.healthStatus));
+        item.appendChild(top);
+
+        const actions = el("div", { class: "row" });
+        if (canManage) {
+          actions.appendChild(el("button", {
+            class: n.sharingEnabled ? "btn-ghost" : "btn-green",
+            onclick: async () => {
+              try {
+                await updateDoc(doc(db, "rmaNodes", n.id), {
+                  sharingEnabled: !n.sharingEnabled,
+                  healthStatus: !n.sharingEnabled ? "ONLINE" : "STANDBY",
+                  updatedAt: serverTimestamp()
+                });
+                banner(!n.sharingEnabled ? "تم تفعيل مشاركة جهازك." : "تم إيقاف المشاركة.", "ok");
+              } catch (e) {
+                banner(e.message || "تعذر التحديث.", "err");
+              }
+            }
+          }, n.sharingEnabled ? "إيقاف المشاركة" : "تفعيل الاستضافة"));
+          actions.appendChild(el("button", {
+            class: "btn-ghost",
+            style: "color:#ef4444;border-color:#ef4444",
+            onclick: async () => {
+              try {
+                await deleteDoc(doc(db, "rmaNodes", n.id));
+                banner("تمت إزالة الجهاز.", "ok");
+              } catch (e) {
+                banner(e.message || "تعذرت الإزالة.", "err");
+              }
+            }
+          }, "إزالة"));
+        }
+        if (hasPerm("TRIGGER_FAILOVER")) {
+          actions.appendChild(el("button", {
+            class: "btn-amber",
+            onclick: () => runFailoverFrom(n)
+          }, "نقل السيرفرات (Failover)"));
+        }
+        if (actions.childNodes.length) item.appendChild(actions);
+        list.appendChild(item);
+      });
+    }
+
+    async function runFailoverFrom(failedNode) {
+      const backup = nodes
+        .filter(x => x.id !== failedNode.id && x.consentAccepted && x.sharingEnabled && x.healthStatus !== "OFFLINE")
+        .sort((a, b) => a.failoverPriority - b.failoverPriority)[0];
+      if (!backup) return banner("لا توجد عقدة بديلة متاحة وموافقة على المشاركة.", "err");
+      try {
+        await updateDoc(doc(db, "rmaNodes", failedNode.id), {
+          sharingEnabled: false,
+          healthStatus: "OFFLINE",
+          updatedAt: serverTimestamp()
+        });
+        const impacted = servers.filter(s => s.assignedNodeId === failedNode.id || !s.assignedNodeId);
+        for (const srv of impacted) {
+          await updateDoc(doc(db, "rmaServers", srv.id), {
+            assignedNodeId: backup.id,
+            status: "FAILOVER",
+            lastConsoleLine: `[Failover] Transferred to ${backup.nodeName}`,
+            updatedAt: serverTimestamp()
+          });
+        }
+        await writeAudit("FAILOVER", `انتقال من ${failedNode.nodeName} إلى ${backup.nodeName}`, `تم نقل ${impacted.length} سيرفر.`, "WARNING");
+        banner(`تم نقل ${impacted.length} سيرفر إلى ${backup.nodeName}`, "ok");
+      } catch (e) {
+        banner(e.message || "تعذر تنفيذ الانتقال.", "err");
+      }
+    }
+
+    function openAddNodeModal() {
+      const box = $("modalBox");
+      box.replaceChildren();
+      box.appendChild(el("h3", { style: "margin:0" }, "تسجيل جهازك كعقدة استضافة"));
+      const nameIn = el("input", { type: "text", value: "Node-" + actorName().slice(0, 14) });
+      const platSel = el("select");
+      ["LINUX_VPS", "DOCKER_HOST", "WINDOWS_AGENT", "MONITOR_ONLY"].forEach(p => platSel.appendChild(el("option", { value: p }, p)));
+      const ramIn = el("input", { type: "number", value: "8", min: "1", max: "512" });
+      const prioIn = el("input", { type: "number", value: "2", min: "1", max: "100" });
+      const consentLine = el("label", { class: "checkline" });
+      const consentCb = el("input", { type: "checkbox" });
+      consentLine.append(consentCb, el("span", {}, "أوافق صراحةً على مشاركة موارد جهازي المحددة لاستضافة السيرفر عند الانتقال."));
+      box.append(el("label", {}, "اسم الجهاز"), nameIn, el("label", {}, "النظام"), platSel, el("label", {}, "RAM المشاركة (GB)"), ramIn, el("label", {}, "أولوية الانتقال (1 = أعلى)"), prioIn, consentLine);
+      const actions = el("div", { class: "row" });
+      actions.appendChild(el("button", {
+        class: "btn-purple grow",
+        onclick: async () => {
+          if (!consentCb.checked) return banner("يجب تأكيد الموافقة الصريحة أولاً.", "err");
+          const ram = Math.max(1, Math.min(512, parseInt(ramIn.value, 10) || 4));
+          try {
+            await addDoc(collection(db, "rmaNodes"), {
+              userId: currentUser.uid,
+              nodeName: nameIn.value.trim().slice(0, 50) || "RMA-Node",
+              ownerUsername: actorName().slice(0, 40),
+              platform: platSel.value,
+              ramTotalGb: ram,
+              ramSharedGb: ram,
+              cpuTotalCores: 4,
+              cpuSharedCores: 2,
+              storageSharedGb: 40,
+              sharingEnabled: true,
+              consentAccepted: true,
+              healthStatus: "ONLINE",
+              failoverPriority: Math.max(1, Math.min(100, parseInt(prioIn.value, 10) || 2)),
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            });
+            await writeAudit("NODE", "تسجيل جهاز استضافة: " + nameIn.value.trim(), "بواسطة " + actorName(), "SUCCESS");
+            banner("تم تسجيل جهازك في شبكة الاستضافة!", "ok");
+            closeModal();
+          } catch (e) {
+            banner(e.message || "تعذر تسجيل الجهاز.", "err");
+          }
+        }
+      }, "تسجيل الجهاز"));
+      actions.appendChild(el("button", { class: "btn-ghost", onclick: closeModal }, "إلغاء"));
+      box.appendChild(actions);
+      show("modalBg", true);
+    }
+
+    function renderAudit() {
+      const list = $("auditList");
+      list.replaceChildren();
+      auditLogs.forEach(log => {
+        const item = el("div", { class: "item" });
+        const top = el("div", { class: "row" });
+        top.append(el("strong", {}, log.title), el("span", { class: "note" }, `${log.actorName} • ${log.category}`));
+        item.append(top, el("div", { class: "note" }, log.detail || ""));
+        list.appendChild(item);
+      });
+    }
+
+    $("googleSignInBtn").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (e) {
+        banner(e.message || "فشل تسجيل الدخول عبر Google.", "err");
+      }
+    });
+    $("signOutBtn").addEventListener("click", () => signOut(auth));
+    $("openCreateServerBtn").addEventListener("click", openCreateServerModal);
+    $("openAddNodeBtn").addEventListener("click", openAddNodeModal);
+    $("memberSearchInput").addEventListener("input", renderMembers);
+
+    $("saveUsernameBtn").addEventListener("click", async () => {
+      const name = $("myUsernameInput").value.trim().slice(0, 40);
+      if (name.length < 2) return banner("الاسم يجب أن يكون حرفين على الأقل.", "err");
+      try {
+        await updateDoc(doc(db, "rmaMembers", currentUser.uid), {
+          username: name,
+          usernameLower: name.toLowerCase(),
+          updatedAt: serverTimestamp()
+        });
+        banner("تم حفظ اسمك (" + name + ").", "ok");
+      } catch (e) {
+        banner(e.message || "تعذر حفظ الاسم.", "err");
+      }
+    });
+
+    async function ensureMemberDoc(user) {
+      const ref = doc(db, "rmaMembers", user.uid);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        const clean = (user.displayName || (user.email || "RMA").split("@")[0]).trim().slice(0, 40);
+        const safeName = clean.length >= 2 ? clean : clean + "_";
+        await setDoc(ref, {
+          userId: user.uid,
+          username: safeName,
+          usernameLower: safeName.toLowerCase(),
+          role: isSuperOwner ? "OWNER" : "HOST_PLAYER",
+          permissions: isSuperOwner ? PERM_SPECS.map(p => p.key) : DEFAULT_PERMS,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+    }
+
+    let auditUnsub = null;
+
+    function syncAuditListener() {
+      if (hasPerm("VIEW_AUDIT")) {
+        if (!auditUnsub) {
+          auditUnsub = onSnapshot(query(collection(db, "rmaAuditLogs"), orderBy("createdAt", "desc"), limit(40)), (snap) => {
+            auditLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderAudit();
+          }, () => {
+            auditLogs = [];
+            renderAudit();
+          });
+        }
+      } else if (auditUnsub) {
+        try { auditUnsub(); } catch (_) {}
+        auditUnsub = null;
+        auditLogs = [];
+        renderAudit();
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      clearUnsubs();
+      if (auditUnsub) {
+        try { auditUnsub(); } catch (_) {}
+        auditUnsub = null;
+      }
+      currentUser = user;
+      if (!user) {
+        isSuperOwner = false;
+        myMember = null;
+        allMembers = [];
+        servers = [];
+        nodes = [];
+        auditLogs = [];
+        $("roleBadge").className = "pill pill-host";
+        $("roleBadge").textContent = "غير مسجّل";
+        show("authCard", true);
+        show("mainPanel", false);
+        return;
+      }
+
+      isSuperOwner = !!user.emailVerified && String(user.email || "").toLowerCase() === String(settings.ownerEmail).toLowerCase();
+      show("authCard", false);
+      show("mainPanel", true);
+
+      try {
+        await ensureMemberDoc(user);
+      } catch (e) {
+        banner("تحقق من قواعد Firebase: " + (e.message || e), "err");
+      }
+
+      unsubs.push(onSnapshot(doc(db, "rmaMembers", user.uid), (snap) => {
+        myMember = snap.exists() ? snap.data() : null;
+        renderRoleAndPerms();
+        renderServers();
+        renderNodes();
+        syncAuditListener();
+      }));
+
+      unsubs.push(onSnapshot(query(collection(db, "rmaServers"), orderBy("createdAt", "desc")), (snap) => {
+        servers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderServers();
+      }));
+
+      unsubs.push(onSnapshot(query(collection(db, "rmaNodes"), orderBy("failoverPriority", "asc")), (snap) => {
+        nodes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderNodes();
+      }));
+
+      if (isSuperOwner) {
+        unsubs.push(onSnapshot(query(collection(db, "rmaMembers"), orderBy("usernameLower", "asc")), (snap) => {
+          allMembers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderMembers();
+        }));
+      }
+
+      syncAuditListener();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "RMA NETWORK + HOSTING",
+  "short_name": "RMA Hosting",
+  "description": "منصة RMA NETWORK و RMA HOSTING — تعمل الواجهة بدون إنترنت مع تشغيل وإطفاء تلقائي وربط Discord.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#06070D",
+  "theme_color": "#0B0E1A",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
