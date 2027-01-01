@@ -71,6 +71,7 @@ import com.example.ui.ai.RmaAiScreen
 import com.example.ui.auth.onGoogleSignInClicked
 import com.example.ui.auth.signOutRma
 import com.example.ui.components.RmaGradientHeader
+import com.example.ui.components.RmaNeonCard
 import com.example.ui.hosting.HostingScreen
 import com.example.ui.network.NetworkScreen
 import com.example.ui.nodes.NodesScreen
@@ -352,18 +353,35 @@ fun RmaMainApp(
                                 buildUbuntuScript = { vm.buildUbuntuScript() },
                                 buildHighCapacityConfig = { vm.buildHighCapacityConfig() }
                             )
-                            RmaTab.AI -> RmaAiScreen(
-                                isOnline = isOnline,
-                                discordWebhookConfigured = offlinePrefs.discordAnnouncementWebhookUrl.isNotBlank() ||
-                                    offlinePrefs.discordWebhookUrl.isNotBlank(),
-                                messages = aiMessages,
-                                composerState = aiComposerState,
-                                isBusy = isBusy,
-                                onSendPrompt = { vm.sendAiPrompt(it) },
-                                parsePlan = { vm.parsePlan(it) },
-                                onApprovePlan = { msg, plan -> vm.approveAiPlan(msg, plan) },
-                                onRejectPlan = { msg -> vm.rejectAiPlan(msg) }
-                            )
+                            RmaTab.AI -> if (isLocalMode) {
+                                RmaNeonCard(
+                                    modifier = Modifier.padding(16.dp),
+                                    accentBorder = RmaNeonPurple.copy(alpha = 0.6f)
+                                ) {
+                                    Text(
+                                        "مساعد RMA AI يحتاج إعداد Firebase واتصالًا بالإنترنت.",
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Text(
+                                        "باقي وظائف الوضع المحلي والبيانات المحفوظة على الجهاز تعمل بدون تسجيل دخول.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            } else {
+                                RmaAiScreen(
+                                    isOnline = isOnline,
+                                    discordWebhookConfigured = offlinePrefs.discordAnnouncementWebhookUrl.isNotBlank() ||
+                                        offlinePrefs.discordWebhookUrl.isNotBlank(),
+                                    messages = aiMessages,
+                                    composerState = aiComposerState,
+                                    isBusy = isBusy,
+                                    onSendPrompt = { vm.sendAiPrompt(it) },
+                                    parsePlan = { vm.parsePlan(it) },
+                                    onApprovePlan = { msg, plan -> vm.approveAiPlan(msg, plan) },
+                                    onRejectPlan = { msg -> vm.rejectAiPlan(msg) }
+                                )
+                            }
                             RmaTab.NODES -> NodesScreen(
                                 isOnline = isOnline,
                                 currentUserId = currentUserId,

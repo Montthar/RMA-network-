@@ -101,9 +101,8 @@ fun attemptAutoSignIn(
         onDone()
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
+    val clientId = context.webClientId()
+    if (clientId == null) {
         onDone()
         return
     }
@@ -143,9 +142,8 @@ fun onGoogleSignInClicked(
         onAuthError("تعذر تشغيل تسجيل الدخول بدون سياق Activity.")
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
+    val clientId = context.webClientId()
+    if (clientId == null) {
         onAuthError("إعداد Google Sign-In غير مكتمل (default_web_client_id مفقود).")
         return
     }
@@ -171,6 +169,12 @@ fun onGoogleSignInClicked(
             onAuthError(e.localizedMessage ?: "فشل تسجيل الدخول عبر Google.")
         }
     }
+}
+
+private fun Context.webClientId(): String? {
+    val resourceId = resources.getIdentifier("default_web_client_id", "string", packageName)
+    if (resourceId == 0) return null
+    return getString(resourceId).takeIf(String::isNotBlank)
 }
 
 fun signOutRma(

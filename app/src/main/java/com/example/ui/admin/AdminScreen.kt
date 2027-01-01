@@ -465,7 +465,7 @@ fun AdminScreen(
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "التطبيق يعمل الآن بالكامل بدون تسجيل دخول وبدون أي مفتاح API. بيانات السيرفرات والرتب والإعدادات تُحفظ محلياً على جهازك، والذكاء الاصطناعي وModrinth وDiscord متاحون مباشرة.",
+                        "التطبيق يعمل بدون تسجيل دخول أو مفتاح API. بيانات السيرفرات والرتب والإعدادات تُحفظ على جهازك. مزامنة Google وRMA AI السحابي تتطلب إعداد Firebase.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
