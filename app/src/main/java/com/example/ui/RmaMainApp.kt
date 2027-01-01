@@ -183,7 +183,11 @@ fun RmaMainApp(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF0A0F24), RmaVoidBlack, Color(0xFF100822))
+                    listOf(
+                        Color(0xFF091127),
+                        RmaVoidBlack,
+                        Color(0xFF16092B)
+                    )
                 )
             )
     ) {

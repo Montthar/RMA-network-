@@ -198,8 +198,8 @@ fun RmaGradientHeader(
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        RmaElectricBlue.copy(alpha = 0.16f),
-                        RmaNeonPurple.copy(alpha = 0.14f),
+                        RmaElectricBlue.copy(alpha = 0.22f),
+                        RmaNeonPurple.copy(alpha = 0.18f),
                         Color.Transparent
                     )
                 )

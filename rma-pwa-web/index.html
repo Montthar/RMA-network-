@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0B0E1A" />
+  <meta name="description" content="RMA Network + Hosting — إدارة الشبكة والسيرفرات والأجهزة من مكان واحد" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RMA Hosting" />
   <link rel="manifest" href="./manifest.json" />
@@ -100,6 +102,120 @@
       display: flex; flex-direction: column; gap: 10px;
     }
     [hidden] { display: none !important; }
+
+    /* RMA Epic UI */
+    body {
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 85% 8%, rgba(168,85,247,.16), transparent 24rem),
+        radial-gradient(circle at 10% 28%, rgba(37,99,235,.18), transparent 22rem),
+        linear-gradient(145deg, #080b18 0%, #05060b 58%, #13071f 100%);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .14;
+      background-image:
+        linear-gradient(rgba(56,189,248,.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,.18) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 72%);
+    }
+    .wrap { max-width: 980px; gap: 16px; }
+    .header {
+      position: relative;
+      overflow: hidden;
+      min-height: 82px;
+      padding: 16px;
+      background:
+        linear-gradient(120deg, rgba(37,99,235,.18), rgba(168,85,247,.12)),
+        rgba(11,14,26,.94);
+      border-color: rgba(56,189,248,.28);
+      box-shadow: 0 18px 50px rgba(0,0,0,.28);
+    }
+    .header::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      left: -95px;
+      top: -120px;
+      border-radius: 50%;
+      background: rgba(56,189,248,.14);
+      filter: blur(8px);
+    }
+    .header img {
+      width: 54px;
+      height: 54px;
+      border: 1px solid rgba(56,189,248,.5);
+      box-shadow: 0 0 28px rgba(56,189,248,.16);
+    }
+    .title {
+      letter-spacing: -.35px;
+      background: linear-gradient(90deg, #fff 10%, #38bdf8 58%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub { color: #a5b4fc; }
+    .card {
+      background: linear-gradient(145deg, rgba(18,23,42,.96), rgba(9,12,25,.94));
+      border-color: rgba(40,51,87,.88);
+      box-shadow: 0 16px 44px rgba(0,0,0,.2);
+      backdrop-filter: blur(16px);
+    }
+    .item {
+      background: rgba(7,10,21,.82);
+      border-color: rgba(40,51,87,.8);
+      transition: border-color .2s ease, transform .2s ease, background .2s ease;
+    }
+    .item:hover {
+      transform: translateY(-1px);
+      border-color: rgba(56,189,248,.42);
+      background: rgba(12,18,36,.92);
+    }
+    button, .linkbtn {
+      transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+    }
+    button:active, .linkbtn:active { transform: scale(.98); }
+    .btn-blue {
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      box-shadow: 0 10px 24px rgba(37,99,235,.22);
+    }
+    .btn-purple {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      box-shadow: 0 10px 24px rgba(124,58,237,.18);
+    }
+    .btn-green { box-shadow: 0 10px 24px rgba(16,185,129,.16); }
+    input[type="text"], input[type="number"], select {
+      background: rgba(7,10,21,.88);
+      border-color: rgba(56,189,248,.18);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: rgba(56,189,248,.75);
+      box-shadow: 0 0 0 3px rgba(56,189,248,.08);
+    }
+    .pill { letter-spacing: .25px; }
+    .modal {
+      background:
+        radial-gradient(circle at 100% 0, rgba(168,85,247,.12), transparent 16rem),
+        #0f152a;
+      box-shadow: 0 24px 80px rgba(0,0,0,.55);
+    }
+    @media (min-width: 760px) {
+      body { padding: 24px 24px 64px; }
+      .wrap { gap: 18px; }
+      .card { padding: 20px; }
+      .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .item, button, .linkbtn { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -108,7 +224,7 @@
       <img src="./icon-512.png" alt="RMA Logo" />
       <div style="flex:1">
         <h1 class="title">RMA NETWORK + HOSTING</h1>
-        <p class="sub">لوحة ويب رسمية • الصلاحيات مربوطة بحساب المالك عبر Google</p>
+        <p class="sub">مركز قيادة الشبكة • تحكم، استضافة، وانتقال ذكي</p>
       </div>
       <span id="roleBadge" class="pill pill-host">غير مسجّل</span>
     </div>

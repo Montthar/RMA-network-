@@ -5,10 +5,10 @@ import androidx.compose.ui.graphics.Color
 // Core Obsidian, Cyber Blue & Royal Purple Neon Palette
 val RmaVoidBlack = Color(0xFF06070D)
 val RmaSurfaceDark = Color(0xFF0B0E1A)
-val RmaSurfaceElevated = Color(0xFF12172A)
-val RmaSurfaceHigh = Color(0xFF1A213A)
-val RmaOutline = Color(0xFF283357)
-val RmaOutlineSubtle = Color(0xFF1C2440)
+val RmaSurfaceElevated = Color(0xFF141A31)
+val RmaSurfaceHigh = Color(0xFF1C2543)
+val RmaOutline = Color(0xFF30446C)
+val RmaOutlineSubtle = Color(0xFF202B4D)
 
 val RmaCyberBlue = Color(0xFF38BDF8)
 val RmaElectricBlue = Color(0xFF2563EB)
