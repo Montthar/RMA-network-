@@ -104,7 +104,9 @@ fun NetworkScreen(
     onSeedBlueprint: () -> Unit,
     onNavigateToHosting: () -> Unit,
     onNavigateToDiscordSetup: () -> Unit,
-    onShortcutPinned: () -> Unit
+    onShortcutPinned: () -> Unit,
+    localMode: Boolean = false,
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     var commandCategory by remember { mutableStateOf("الكل") }
@@ -117,12 +119,29 @@ fun NetworkScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item {
-            RmaConnectionBanner(isOnline = isOnline)
+        if (localMode) {
+            item {
+                RmaNeonCard(accentBorder = RmaNeonPurple.copy(alpha = 0.6f)) {
+                    Text(
+                        "وضع محلي بدون تسجيل دخول",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = RmaNeonPurple
+                    )
+                    Text(
+                        "يمكنك تصفح معلومات الشبكة وتعديل عناوين الدخول على هذا الجهاز. إدارة السيرفرات والمزامنة السحابية غير متاحة.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        } else {
+            item {
+                RmaConnectionBanner(isOnline = isOnline)
+            }
         }
 
         // Hero Banner: RMA Main Lobby
@@ -329,23 +348,37 @@ fun NetworkScreen(
                             Spacer(Modifier.width(6.dp))
                             Text("نسخ الرابط", maxLines = 1)
                         }
-                        Button(
-                            onClick = onNavigateToDiscordSetup,
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = RmaRoyalPurple),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("setup_discord_webhook_button")
-                        ) {
-                            Icon(Icons.Rounded.Forum, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(if (discordWebhookConfigured) "إعدادات البوت" else "ربط الإشعارات", maxLines = 1)
+                        if (!localMode) {
+                            Button(
+                                onClick = onNavigateToDiscordSetup,
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = RmaRoyalPurple),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("setup_discord_webhook_button")
+                            ) {
+                                Icon(Icons.Rounded.Forum, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (discordWebhookConfigured) "إعدادات البوت" else "ربط الإشعارات", maxLines = 1)
+                            }
                         }
                     }
                 }
 
-                if (servers.isEmpty()) {
+                if (localMode) {
+                    RmaNeonCard(accentBorder = RmaNeonPurple.copy(alpha = 0.45f)) {
+                        Text(
+                            "إدارة الاستضافة غير متاحة في الوضع المحلي",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            "تشغيل السيرفرات والتحكم بها يحتاج اتصالًا بخدمات RMA السحابية.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else if (servers.isEmpty()) {
                     Button(
                         onClick = onSeedBlueprint,
                         enabled = !isBusy,
